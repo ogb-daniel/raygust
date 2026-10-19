@@ -2,6 +2,7 @@
 
 import WorkspaceSwitcher from "./workspace-switcher";
 import SidebarSearch from "./sidebar-search";
+import SidebarNav from "./sidebar-nav";
 import type { UserResponse } from "@/lib/api/client";
 
 export default function Sidebar({ user }: { user?: UserResponse }) {
@@ -11,19 +12,8 @@ export default function Sidebar({ user }: { user?: UserResponse }) {
         <WorkspaceSwitcher user={user} />
         <SidebarSearch />
 
-        <div className="space-y-3 pt-1">
-
-          <div className="space-y-1.5 pt-1">
-            <div className="h-9 rounded-xl bg-accent/10 border border-accent/20 flex items-center px-3 text-xs font-medium text-accent">
-              Dashboard (active preview)
-            </div>
-            <div className="h-9 rounded-xl bg-zinc-200/30 flex items-center px-3 text-xs text-zinc-400">
-              Documents
-            </div>
-            <div className="h-9 rounded-xl bg-zinc-200/30 flex items-center px-3 text-xs text-zinc-400">
-              Conversations
-            </div>
-          </div>
+        <div className="pt-2">
+          <SidebarNav />
         </div>
       </div>
 
