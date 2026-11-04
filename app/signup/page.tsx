@@ -59,7 +59,7 @@ export default function SignupPage() {
     }
   };
   const handleFinish = () => {
-    router.push("/dashboard");
+    router.replace("/dashboard");
   };
 
   return (

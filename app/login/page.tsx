@@ -26,7 +26,7 @@ export default function LoginPage() {
         setAuth(state.user);
       }
       const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
-      router.push(callbackUrl);
+      router.replace(callbackUrl);
     }
   }, [state.success, state.user, setAuth, router, searchParams]);
 
