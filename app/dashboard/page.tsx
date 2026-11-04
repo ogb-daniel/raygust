@@ -1,5 +1,85 @@
-import ComingSoon from "../ui/coming-soon";
+import StatsCards, { type DashboardStats } from "@/app/ui/dashboard/stats-cards";
+import { apiFetch } from "@/lib/api/client";
+import { BarChart3, ChevronRight } from "lucide-react";
 
-export default function Dashboard() {
-  return <ComingSoon title="Dashboard" />;
+export default async function DashboardPage() {
+  let stats: DashboardStats = {
+    totalDocuments: 0,
+    totalConversations: 0,
+    activeApiKeys: 0,
+    tokensUsed: 0,
+  };
+
+  try {
+    const data = await apiFetch<Record<string, any>>("/api/v1/dashboard/stats");
+    if (data) {
+      stats = {
+        totalDocuments:
+          data.total_documents ??
+          data.totalDocuments ??
+          data.documents_count ??
+          0,
+        totalConversations:
+          data.total_conversations ??
+          data.totalConversations ??
+          data.conversations_count ??
+          0,
+        activeApiKeys:
+          data.active_api_keys ??
+          data.activeApiKeys ??
+          data.api_keys_count ??
+          0,
+        tokensUsed:
+          data.tokens_used ??
+          data.tokens_used_this_month ??
+          data.tokensUsed ??
+          0,
+      };
+    }
+  } catch (error) {
+    // Endpoints that haven't seeded data will cleanly default to 0
+    console.error("Error fetching dashboard stats:", error);
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Top Breadcrumb Navigation matching design */}
+      <div className="flex items-center gap-2 text-xs text-zinc-400 select-none">
+        <BarChart3 className="h-3.5 w-3.5 text-zinc-500" />
+        <ChevronRight className="h-3 w-3 text-zinc-300" />
+        <span className="text-zinc-500">Dashboard</span>
+        <ChevronRight className="h-3 w-3 text-zinc-300" />
+        <span className="rounded-md bg-zinc-100/90 px-2 py-0.5 font-medium text-zinc-800">
+          Overview
+        </span>
+      </div>
+
+      {/* Page Header */}
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
+          Overview
+        </h1>
+        <p className="mt-1 text-sm text-zinc-500">
+          Review and manage your platform documents, conversations, and usage.
+        </p>
+      </div>
+
+      {/* Step 2: Stats Cards Grid */}
+      <StatsCards stats={stats} />
+
+      {/* Upcoming Component Slots */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5 pt-2">
+        <div className="lg:col-span-3 rounded-2xl border border-dashed border-zinc-200 bg-zinc-50/50 p-8 text-center">
+          <p className="text-sm font-medium text-zinc-400">
+            Recent Documents Table (Upcoming — Step 3)
+          </p>
+        </div>
+        <div className="lg:col-span-2 rounded-2xl border border-dashed border-zinc-200 bg-zinc-50/50 p-8 text-center">
+          <p className="text-sm font-medium text-zinc-400">
+            Recent Conversations (Upcoming — Step 4)
+          </p>
+        </div>
+      </div>
+    </div>
+  );
 }

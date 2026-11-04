@@ -32,9 +32,11 @@ export default async function DashboardLayout({
     <>
       <AuthHydrator user={user} />
 
-      <div className="flex h-screen bg-[#F8F9FA] overflow-hidden">
+      <div className="flex h-screen w-full bg-[#F3F4F6] p-3 gap-3 overflow-hidden">
         <Sidebar user={user} />
-        <main className="flex-1 overflow-y-auto p-8">{children}</main>
+        <main className="flex-1 h-full overflow-y-auto rounded-3xl bg-white border border-zinc-200/70 shadow-xs p-6 lg:p-8">
+          {children}
+        </main>
       </div>
     </>
   );

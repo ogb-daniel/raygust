@@ -7,7 +7,7 @@ import type { UserResponse } from "@/lib/api/client";
 
 export default function Sidebar({ user }: { user?: UserResponse }) {
   return (
-    <aside className="w-64 shrink-0 h-screen p-4 flex flex-col gap-3">
+    <aside className="w-64 shrink-0 h-full flex flex-col gap-3">
       <WorkspaceSwitcher user={user} />
       <SidebarSearch />
 
