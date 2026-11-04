@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Separator } from "@heroui/react";
 import {
+  User,
   BookOpen,
   LogOut,
   ChevronsUpDown,
@@ -46,7 +47,7 @@ export default function WorkspaceSwitcher({
 
   const [selectedWorkspace, setSelectedWorkspace] =
     useState<WorkspaceItem>(initialWorkspace);
-  const [activeItem, setActiveItem] = useState<string>("docs");
+  const [activeItem, setActiveItem] = useState<string>("profile");
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -89,6 +90,12 @@ export default function WorkspaceSwitcher({
   }, [isOpen]);
 
   const menuActions = [
+    {
+      id: "profile",
+      label: "Profile",
+      icon: User,
+      href: "/dashboard/profile",
+    },
     {
       id: "docs",
       label: "Documentation",
