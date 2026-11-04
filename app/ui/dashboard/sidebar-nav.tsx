@@ -7,6 +7,7 @@ import {
   Files,
   MessageSquare,
   Key,
+  LineChart,
   Settings,
 } from "lucide-react";
 
@@ -41,6 +42,12 @@ const NAV_ITEMS: NavItem[] = [
     label: "API Keys",
     href: "/dashboard/api-keys",
     icon: Key,
+  },
+  {
+    id: "metrics",
+    label: "Metrics",
+    href: "/dashboard/metrics",
+    icon: LineChart,
   },
   {
     id: "settings",
