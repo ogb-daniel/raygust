@@ -8,6 +8,13 @@ export type TokenResponse = components["schemas"]["TokenResponse"];
 export type DocumentResponse = components["schemas"]["DocumentResponse"];
 export type DocumentListResponse = components["schemas"]["DocumentListResponse"];
 export type DocumentStatus = components["schemas"]["DocumentStatus"];
+export interface ConversationItem {
+  id: string;
+  title?: string;
+  created_at: string;
+  updated_at?: string;
+  message_count?: number;
+}
 export type ValidationError = components["schemas"]["ValidationError"];
 export type HTTPValidationError = components["schemas"]["HTTPValidationError"];
 

@@ -1,9 +1,11 @@
 import StatsCards, { type DashboardStats } from "@/app/ui/dashboard/stats-cards";
 import RecentDocuments from "@/app/ui/dashboard/recent-documents";
+import RecentConversations from "@/app/ui/dashboard/recent-conversations";
 import {
   apiFetch,
   type DocumentResponse,
   type DocumentListResponse,
+  type ConversationItem,
 } from "@/lib/api/client";
 import { BarChart3, ChevronRight } from "lucide-react";
 
@@ -16,11 +18,13 @@ export default async function DashboardPage() {
   };
 
   let documents: DocumentResponse[] = [];
+  let conversations: ConversationItem[] = [];
 
   try {
-    const [statsData, docsData] = await Promise.allSettled([
+    const [statsData, docsData, convsData] = await Promise.allSettled([
       apiFetch<Record<string, any>>("/api/v1/dashboard/stats"),
       apiFetch<DocumentListResponse | DocumentResponse[]>("/api/v1/documents/"),
+      apiFetch<any[]>("/api/v1/conversations/"),
     ]);
 
     if (statsData.status === "fulfilled" && statsData.value) {
@@ -57,6 +61,21 @@ export default async function DashboardPage() {
         documents = (val as DocumentListResponse).documents;
       }
     }
+
+    if (convsData.status === "fulfilled" && convsData.value) {
+      const rawList = Array.isArray(convsData.value)
+        ? convsData.value
+        : (convsData.value as any)?.conversations ?? [];
+
+      conversations = rawList.map((item: any) => ({
+        id: item.id ?? item.conversation_id ?? String(Math.random()),
+        title: item.title ?? item.name ?? "Untitled Conversation",
+        created_at: item.created_at ?? item.updated_at ?? new Date().toISOString(),
+        message_count:
+          item.message_count ??
+          (Array.isArray(item.messages) ? item.messages.length : undefined),
+      }));
+    }
   } catch (error) {
     console.error("Error loading dashboard data:", error);
   }
@@ -87,15 +106,13 @@ export default async function DashboardPage() {
       {/* Step 2: Stats Cards Grid */}
       <StatsCards stats={stats} />
 
-      {/* Step 3: Recent Documents (60% width) + Step 4 Slot (40% width) */}
+      {/* Step 3 & 4: Recent Documents (60% width) and Recent Conversations (40% width) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5 pt-2">
         <div className="lg:col-span-3">
           <RecentDocuments documents={documents} />
         </div>
-        <div className="lg:col-span-2 rounded-2xl border border-dashed border-zinc-200 bg-zinc-50/50 p-8 text-center flex flex-col items-center justify-center">
-          <p className="text-sm font-medium text-zinc-400">
-            Recent Conversations (Upcoming — Step 4)
-          </p>
+        <div className="lg:col-span-2">
+          <RecentConversations conversations={conversations} />
         </div>
       </div>
     </div>
