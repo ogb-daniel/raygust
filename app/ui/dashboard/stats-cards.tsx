@@ -1,13 +1,7 @@
 "use client";
 
 import { Card } from "@heroui/react";
-import {
-  Files,
-  MessageSquare,
-  Key,
-  Zap,
-  Activity,
-} from "lucide-react";
+import { Files, MessageSquare, Key, Zap, Activity } from "lucide-react";
 
 export interface DashboardStats {
   totalDocuments?: number;
@@ -88,7 +82,7 @@ export default function StatsCards({ stats }: StatsCardsProps) {
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100/90 text-zinc-700 transition-all duration-200 group-hover:bg-accent/8 group-hover:text-accent">
                 <Icon className="h-5 w-5 transition-transform duration-200 group-hover:scale-105" />
               </div>
-
+              {/* 
               {card.badgeType === "standard" && (
                 <span className="inline-flex items-center rounded-full border border-zinc-200/70 bg-zinc-50 px-2.5 py-0.5 text-[11px] font-medium text-zinc-600">
                   {card.badge}
@@ -107,7 +101,7 @@ export default function StatsCards({ stats }: StatsCardsProps) {
                   <Activity className="h-3 w-3" />
                   {card.badge}
                 </span>
-              )}
+              )} */}
             </div>
 
             {/* Metric Value */}
@@ -121,9 +115,9 @@ export default function StatsCards({ stats }: StatsCardsProps) {
             </div>
 
             {/* Footer / Context Caption */}
-            <div className="mt-3 flex items-center justify-between border-t border-zinc-100 pt-2.5 text-xs text-zinc-400">
+            {/* <div className="mt-3 flex items-center justify-between border-t border-zinc-100 pt-2.5 text-xs text-zinc-400">
               <span>{card.caption}</span>
-            </div>
+            </div> */}
           </Card>
         );
       })}
