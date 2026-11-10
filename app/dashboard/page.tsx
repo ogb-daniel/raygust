@@ -1,5 +1,10 @@
 import StatsCards, { type DashboardStats } from "@/app/ui/dashboard/stats-cards";
-import { apiFetch } from "@/lib/api/client";
+import RecentDocuments from "@/app/ui/dashboard/recent-documents";
+import {
+  apiFetch,
+  type DocumentResponse,
+  type DocumentListResponse,
+} from "@/lib/api/client";
 import { BarChart3, ChevronRight } from "lucide-react";
 
 export default async function DashboardPage() {
@@ -10,9 +15,16 @@ export default async function DashboardPage() {
     tokensUsed: 0,
   };
 
+  let documents: DocumentResponse[] = [];
+
   try {
-    const data = await apiFetch<Record<string, any>>("/api/v1/dashboard/stats");
-    if (data) {
+    const [statsData, docsData] = await Promise.allSettled([
+      apiFetch<Record<string, any>>("/api/v1/dashboard/stats"),
+      apiFetch<DocumentListResponse | DocumentResponse[]>("/api/v1/documents/"),
+    ]);
+
+    if (statsData.status === "fulfilled" && statsData.value) {
+      const data = statsData.value;
       stats = {
         totalDocuments:
           data.total_documents ??
@@ -36,9 +48,17 @@ export default async function DashboardPage() {
           0,
       };
     }
+
+    if (docsData.status === "fulfilled" && docsData.value) {
+      const val = docsData.value;
+      if (Array.isArray(val)) {
+        documents = val;
+      } else if (val && Array.isArray((val as DocumentListResponse).documents)) {
+        documents = (val as DocumentListResponse).documents;
+      }
+    }
   } catch (error) {
-    // Endpoints that haven't seeded data will cleanly default to 0
-    console.error("Error fetching dashboard stats:", error);
+    console.error("Error loading dashboard data:", error);
   }
 
   return (
@@ -67,14 +87,12 @@ export default async function DashboardPage() {
       {/* Step 2: Stats Cards Grid */}
       <StatsCards stats={stats} />
 
-      {/* Upcoming Component Slots */}
+      {/* Step 3: Recent Documents (60% width) + Step 4 Slot (40% width) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5 pt-2">
-        <div className="lg:col-span-3 rounded-2xl border border-dashed border-zinc-200 bg-zinc-50/50 p-8 text-center">
-          <p className="text-sm font-medium text-zinc-400">
-            Recent Documents Table (Upcoming — Step 3)
-          </p>
+        <div className="lg:col-span-3">
+          <RecentDocuments documents={documents} />
         </div>
-        <div className="lg:col-span-2 rounded-2xl border border-dashed border-zinc-200 bg-zinc-50/50 p-8 text-center">
+        <div className="lg:col-span-2 rounded-2xl border border-dashed border-zinc-200 bg-zinc-50/50 p-8 text-center flex flex-col items-center justify-center">
           <p className="text-sm font-medium text-zinc-400">
             Recent Conversations (Upcoming — Step 4)
           </p>

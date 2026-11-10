@@ -5,6 +5,9 @@ export type UserResponse = components["schemas"]["UserResponse"];
 export type UserCreate = components["schemas"]["UserCreate"];
 export type UserLogin = components["schemas"]["UserLogin"];
 export type TokenResponse = components["schemas"]["TokenResponse"];
+export type DocumentResponse = components["schemas"]["DocumentResponse"];
+export type DocumentListResponse = components["schemas"]["DocumentListResponse"];
+export type DocumentStatus = components["schemas"]["DocumentStatus"];
 export type ValidationError = components["schemas"]["ValidationError"];
 export type HTTPValidationError = components["schemas"]["HTTPValidationError"];
 
