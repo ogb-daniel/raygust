@@ -42,7 +42,7 @@ export default function DocumentsHeader({
             </span>
           </div>
           <p className="mt-1 text-sm text-zinc-500">
-            Upload, inspect, and manage documents for RAG context retrieval.
+            Upload, inspect, and manage documents.
           </p>
         </div>
 

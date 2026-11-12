@@ -96,11 +96,16 @@ export default function UploadDocumentModal({
 
     setIsUploading(true);
     setError(null);
-    setProgress(20);
+    setProgress(15);
 
     const progressInterval = setInterval(() => {
-      setProgress((prev) => (prev >= 85 ? prev : prev + 15));
-    }, 200);
+      setProgress((prev) => {
+        if (prev < 50) return prev + 12;
+        if (prev < 75) return prev + 6;
+        if (prev < 90) return prev + 2;
+        return prev;
+      });
+    }, 250);
 
     try {
       const formData = new FormData();
@@ -128,7 +133,7 @@ export default function UploadDocumentModal({
       clearInterval(progressInterval);
       setIsUploading(false);
       setProgress(0);
-      setError(err.message || "An unexpected error occurred during upload.");
+      setError(err?.message || "An unexpected error occurred during upload.");
     }
   };
 
@@ -171,7 +176,6 @@ export default function UploadDocumentModal({
               {success && (
                 <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 text-xs text-emerald-700">
                   <CheckCircle2 className="h-4 w-4 shrink-0" />
-                  <span>Document uploaded successfully! Indexing initiated.</span>
                 </div>
               )}
 
@@ -185,8 +189,8 @@ export default function UploadDocumentModal({
                   isDragging
                     ? "border-accent bg-accent/5 ring-4 ring-accent/10"
                     : file
-                    ? "border-zinc-200 bg-zinc-50/50"
-                    : "border-zinc-200/90 bg-zinc-50/30 hover:border-zinc-300 hover:bg-zinc-50/70 cursor-pointer"
+                      ? "border-zinc-200 bg-zinc-50/50"
+                      : "border-zinc-200/90 bg-zinc-50/30 hover:border-zinc-300 hover:bg-zinc-50/70 cursor-pointer"
                 }`}
               >
                 <input
@@ -209,7 +213,9 @@ export default function UploadDocumentModal({
                     </div>
                     <p className="text-sm font-semibold text-zinc-800">
                       Drag & drop your file here, or{" "}
-                      <span className="text-accent hover:underline">browse</span>
+                      <span className="text-accent hover:underline">
+                        browse
+                      </span>
                     </p>
                     <p className="text-xs text-zinc-400 mt-1">
                       Supports PDF, Markdown (.md), and TXT up to 10MB
@@ -249,18 +255,23 @@ export default function UploadDocumentModal({
 
               {/* Upload Progress Bar */}
               {isUploading && (
-                <div className="space-y-1.5 pt-1">
+                <ProgressBar
+                  aria-label="Upload progress"
+                  value={progress}
+                  className="flex flex-col w-full gap-1.5 pt-1"
+                >
                   <div className="flex justify-between text-xs text-zinc-500">
-                    <span>Uploading file...</span>
-                    <span className="tabular-nums">{progress}%</span>
+                    <span className="font-medium text-zinc-700">
+                      Uploading file...
+                    </span>
+                    <span className="tabular-nums font-semibold text-zinc-900">
+                      {progress}%
+                    </span>
                   </div>
-                  <ProgressBar
-                    value={progress}
-                    className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-100"
-                  >
-                    <ProgressBar.Fill className="h-full bg-accent transition-all duration-200" />
-                  </ProgressBar>
-                </div>
+                  <ProgressBar.Track className="relative h-2 w-full overflow-hidden rounded-full bg-zinc-100">
+                    <ProgressBar.Fill className="!bg-zinc-900 h-full rounded-full transition-all duration-300 ease-out" />
+                  </ProgressBar.Track>
+                </ProgressBar>
               )}
             </Modal.Body>
 
@@ -296,4 +307,3 @@ export default function UploadDocumentModal({
     </Modal.Root>
   );
 }
-
