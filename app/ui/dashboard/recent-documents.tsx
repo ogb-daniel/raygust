@@ -139,7 +139,7 @@ export default function RecentDocuments({
             No documents yet
           </p>
           <p className="text-xs text-zinc-400 max-w-xs mt-1 mb-4">
-            Upload PDFs, Markdown, or text files to begin testing RAG queries.
+            Upload PDFs, Markdown, or text files to begin queries.
           </p>
           <Link href="/dashboard/documents">
             <Button
@@ -153,20 +153,23 @@ export default function RecentDocuments({
           </Link>
         </div>
       ) : (
-        <Table className="w-full mt-2">
-          <Table.ScrollContainer>
-            <Table.Content aria-label="Recent uploaded documents">
-              <Table.Header>
+        <Table className="w-full mt-2 bg-transparent! p-0! rounded-none!">
+          <Table.ScrollContainer className="bg-transparent!">
+            <Table.Content
+              aria-label="Recent uploaded documents"
+              className="bg-transparent!"
+            >
+              <Table.Header className="bg-transparent! border-b! border-zinc-100!">
                 <Table.Column
                   isRowHeader
-                  className="py-2.5 text-left text-xs font-semibold text-zinc-400"
+                  className="py-2.5 text-left text-xs font-semibold text-zinc-400 bg-transparent! after:hidden"
                 >
                   Filename
                 </Table.Column>
-                <Table.Column className="py-2.5 text-left text-xs font-semibold text-zinc-400">
+                <Table.Column className="py-2.5 text-left text-xs font-semibold text-zinc-400 bg-transparent! after:hidden">
                   Status
                 </Table.Column>
-                <Table.Column className="py-2.5 text-right text-xs font-semibold text-zinc-400">
+                <Table.Column className="py-2.5 text-right text-xs font-semibold text-zinc-400 bg-transparent! after:hidden">
                   Uploaded
                 </Table.Column>
               </Table.Header>
@@ -177,10 +180,10 @@ export default function RecentDocuments({
                   return (
                     <Table.Row
                       key={doc.id}
-                      className="group border-b border-zinc-100/80 transition-colors hover:bg-zinc-50/70"
+                      className="group border-b border-zinc-100 transition-colors hover:bg-zinc-50/70 bg-transparent!"
                     >
                       {/* Filename cell */}
-                      <Table.Cell className="py-3 pr-4">
+                      <Table.Cell className="py-3 pr-4 bg-transparent!">
                         <div className="flex items-center gap-2.5 min-w-0">
                           <span
                             className={`inline-flex items-center justify-center rounded-md border px-1.5 py-0.5 text-[10px] font-bold shrink-0 ${badge.className}`}
@@ -191,22 +194,17 @@ export default function RecentDocuments({
                             <p className="truncate text-sm font-medium text-zinc-800 group-hover:text-zinc-950">
                               {doc.filename}
                             </p>
-                            <p className="text-[11px] text-zinc-400 mt-0.5">
-                              {doc.chunk_count > 0
-                                ? `${doc.chunk_count} chunks indexed`
-                                : "Awaiting chunking"}
-                            </p>
                           </div>
                         </div>
                       </Table.Cell>
 
                       {/* Status cell */}
-                      <Table.Cell className="py-3 px-2">
+                      <Table.Cell className="py-3 px-2 bg-transparent!">
                         <StatusBadge status={doc.status} />
                       </Table.Cell>
 
                       {/* Uploaded time cell */}
-                      <Table.Cell className="py-3 pl-4 text-right text-xs text-zinc-400 tabular-nums">
+                      <Table.Cell className="py-3 pl-4 text-right text-xs text-zinc-400 tabular-nums bg-transparent!">
                         {formatRelativeTime(doc.created_at)}
                       </Table.Cell>
                     </Table.Row>

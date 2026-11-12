@@ -111,24 +111,17 @@ export default function UploadDocumentModal({
       const formData = new FormData();
       formData.append("file", file);
 
-      const result = await uploadDocumentAction(formData);
+      const document = await uploadDocumentAction(formData);
 
       clearInterval(progressInterval);
-
-      if (result.success && result.document) {
-        setProgress(100);
-        setSuccess(true);
-        if (onSuccess) {
-          onSuccess(result.document);
-        }
-        setTimeout(() => {
-          handleClose();
-        }, 800);
-      } else {
-        setIsUploading(false);
-        setProgress(0);
-        setError(result.error || "Failed to upload document");
+      setProgress(100);
+      setSuccess(true);
+      if (onSuccess) {
+        onSuccess(document);
       }
+      setTimeout(() => {
+        handleClose();
+      }, 800);
     } catch (err: any) {
       clearInterval(progressInterval);
       setIsUploading(false);

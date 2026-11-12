@@ -12,7 +12,7 @@ interface DocumentsHeaderProps {
 }
 
 export default function DocumentsHeader({
-  totalCount = 0,
+  totalCount,
   onDocumentUploaded,
 }: DocumentsHeaderProps) {
   const [isUploadOpen, setIsUploadOpen] = useState(false);
@@ -37,9 +37,11 @@ export default function DocumentsHeader({
             <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
               Documents
             </h1>
-            <span className="inline-flex items-center rounded-full border border-zinc-200/80 bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-zinc-700 tabular-nums">
-              {totalCount} {totalCount === 1 ? "file" : "files"}
-            </span>
+            {typeof totalCount === "number" && (
+              <span className="inline-flex items-center rounded-full border border-zinc-200/80 bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-zinc-700 tabular-nums">
+                {totalCount} {totalCount === 1 ? "file" : "files"}
+              </span>
+            )}
           </div>
           <p className="mt-1 text-sm text-zinc-500">
             Upload, inspect, and manage documents.
