@@ -172,13 +172,6 @@ export default function UploadDocumentModal({
                 </div>
               )}
 
-              {/* Success Notification */}
-              {success && (
-                <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 text-xs text-emerald-700">
-                  <CheckCircle2 className="h-4 w-4 shrink-0" />
-                </div>
-              )}
-
               {/* Drag and Drop Zone */}
               <div
                 onDragOver={handleDragOver}
