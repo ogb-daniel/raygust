@@ -219,6 +219,8 @@ export default function DocumentsTable({
     });
   }, [documents, searchQuery, statusFilter]);
 
+  const isSingle = filteredDocuments.length <= 1;
+
   // Handle Delete
   const handleDeleteConfirm = async () => {
     if (!docToDelete) return;
@@ -390,7 +392,11 @@ export default function DocumentsTable({
           </Button>
         </div>
       ) : (
-        <Table className="w-full !bg-transparent !p-0 !rounded-none">
+        <Table
+          className={`w-full !bg-transparent !p-0 !rounded-none [&_td]:!rounded-none [&_th]:!rounded-none ${
+            isSingle ? "[&_td]:!border-b-0" : ""
+          }`}
+        >
           <Table.ScrollContainer className="!bg-transparent">
             <Table.Content
               aria-label="Documents repository"
@@ -420,10 +426,16 @@ export default function DocumentsTable({
                   return (
                     <Table.Row
                       key={doc.id}
-                      className="group border-b border-zinc-100 transition-colors hover:bg-zinc-50/70 !bg-transparent"
+                      className={`group ${
+                        isSingle ? "border-b-0" : "border-b border-zinc-100"
+                      } transition-colors hover:bg-zinc-50/70 !bg-transparent`}
                     >
                       {/* Document Name Cell */}
-                      <Table.Cell className="py-3.5 px-4 !bg-transparent">
+                      <Table.Cell
+                        className={`py-3.5 px-4 !bg-transparent ${
+                          isSingle ? "!border-b-0" : "border-b border-zinc-100/80"
+                        }`}
+                      >
                         <div className="flex items-center gap-3 min-w-0">
                           <span
                             className={`inline-flex items-center justify-center rounded-md border px-1.5 py-0.5 text-[10px] font-bold shrink-0 ${badge.className}`}
@@ -448,7 +460,11 @@ export default function DocumentsTable({
                       </Table.Cell>
 
                       {/* Status Cell */}
-                      <Table.Cell className="py-3.5 px-4 whitespace-nowrap !bg-transparent">
+                      <Table.Cell
+                        className={`py-3.5 px-4 whitespace-nowrap !bg-transparent ${
+                          isSingle ? "!border-b-0" : "border-b border-zinc-100/80"
+                        }`}
+                      >
                         <StatusBadge
                           status={doc.status}
                           errorMessage={doc.error_message}
@@ -456,14 +472,22 @@ export default function DocumentsTable({
                       </Table.Cell>
 
                       {/* Uploaded Date Cell */}
-                      <Table.Cell className="py-3.5 px-4 whitespace-nowrap text-xs text-zinc-400 tabular-nums !bg-transparent">
+                      <Table.Cell
+                        className={`py-3.5 px-4 whitespace-nowrap text-xs text-zinc-400 tabular-nums !bg-transparent ${
+                          isSingle ? "!border-b-0" : "border-b border-zinc-100/80"
+                        }`}
+                      >
                         <span title={formatFullDate(doc.created_at)}>
                           {formatRelativeTime(doc.created_at)}
                         </span>
                       </Table.Cell>
 
                       {/* Actions Cell */}
-                      <Table.Cell className="py-3.5 px-4 text-right whitespace-nowrap !bg-transparent">
+                      <Table.Cell
+                        className={`py-3.5 px-4 text-right whitespace-nowrap !bg-transparent ${
+                          isSingle ? "!border-b-0" : "border-b border-zinc-100/80"
+                        }`}
+                      >
                         <Button
                           isIconOnly
                           size="sm"

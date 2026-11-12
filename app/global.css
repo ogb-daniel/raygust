@@ -7,6 +7,32 @@
 @import "../styles/foundation.css";
 @import "../styles/themes/light.css";
 @import "../styles/themes/dark.css";
+
+/* HeroUI Table plain/flat reset - removes 32px corner radius on cells & table-root */
+.table-root,
+.table-root--primary,
+.table-root--secondary {
+  background-color: transparent !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+
+.table__body tr td,
+.table__body tr th,
+.table__body tr:first-child td:first-child,
+.table__body tr:first-child td:last-child,
+.table__body tr:last-child td:first-child,
+.table__body tr:last-child td:last-child {
+  border-radius: 0 !important;
+}
+
+/* If there is only one item (or none), remove the bottom border */
+.table__body tr:only-child,
+.table__body tr:only-child td,
+.table__body tr:only-child th {
+  border-bottom: none !important;
+  border-bottom-width: 0px !important;
+}
 html {
   scrollbar-gutter: stable;
 }

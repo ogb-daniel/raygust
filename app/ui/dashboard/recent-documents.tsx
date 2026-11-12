@@ -103,6 +103,7 @@ export default function RecentDocuments({
 }: RecentDocumentsProps) {
   // Only display the last 5 documents
   const recentDocs = documents.slice(0, 5);
+  const isSingle = recentDocs.length <= 1;
 
   return (
     <div className="flex flex-col rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-xs transition-all duration-150">
@@ -153,23 +154,27 @@ export default function RecentDocuments({
           </Link>
         </div>
       ) : (
-        <Table className="w-full mt-2 bg-transparent! p-0! rounded-none!">
-          <Table.ScrollContainer className="bg-transparent!">
+        <Table
+          className={`w-full mt-2 !bg-transparent !p-0 !rounded-none [&_td]:!rounded-none [&_th]:!rounded-none ${
+            isSingle ? "[&_td]:!border-b-0" : ""
+          }`}
+        >
+          <Table.ScrollContainer className="!bg-transparent">
             <Table.Content
               aria-label="Recent uploaded documents"
-              className="bg-transparent!"
+              className="!bg-transparent"
             >
-              <Table.Header className="bg-transparent! border-b! border-zinc-100!">
+              <Table.Header className="!bg-transparent !border-b !border-zinc-100">
                 <Table.Column
                   isRowHeader
-                  className="py-2.5 text-left text-xs font-semibold text-zinc-400 bg-transparent! after:hidden"
+                  className="py-2.5 text-left text-xs font-semibold text-zinc-400 !bg-transparent after:hidden"
                 >
                   Filename
                 </Table.Column>
-                <Table.Column className="py-2.5 text-left text-xs font-semibold text-zinc-400 bg-transparent! after:hidden">
+                <Table.Column className="py-2.5 text-left text-xs font-semibold text-zinc-400 !bg-transparent after:hidden">
                   Status
                 </Table.Column>
-                <Table.Column className="py-2.5 text-right text-xs font-semibold text-zinc-400 bg-transparent! after:hidden">
+                <Table.Column className="py-2.5 text-right text-xs font-semibold text-zinc-400 !bg-transparent after:hidden">
                   Uploaded
                 </Table.Column>
               </Table.Header>
@@ -180,10 +185,18 @@ export default function RecentDocuments({
                   return (
                     <Table.Row
                       key={doc.id}
-                      className="group border-b border-zinc-100 transition-colors hover:bg-zinc-50/70 bg-transparent!"
+                      className={`group ${
+                        isSingle ? "border-b-0" : "border-b border-zinc-100"
+                      } transition-colors hover:bg-zinc-50/70 !bg-transparent`}
                     >
                       {/* Filename cell */}
-                      <Table.Cell className="py-3 pr-4 bg-transparent!">
+                      <Table.Cell
+                        className={`py-3 pr-4 !bg-transparent ${
+                          isSingle
+                            ? "!border-b-0"
+                            : "border-b border-zinc-100/80"
+                        }`}
+                      >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <span
                             className={`inline-flex items-center justify-center rounded-md border px-1.5 py-0.5 text-[10px] font-bold shrink-0 ${badge.className}`}
@@ -199,12 +212,24 @@ export default function RecentDocuments({
                       </Table.Cell>
 
                       {/* Status cell */}
-                      <Table.Cell className="py-3 px-2 bg-transparent!">
+                      <Table.Cell
+                        className={`py-3 px-2 !bg-transparent ${
+                          isSingle
+                            ? "!border-b-0"
+                            : "border-b border-zinc-100/80"
+                        }`}
+                      >
                         <StatusBadge status={doc.status} />
                       </Table.Cell>
 
                       {/* Uploaded time cell */}
-                      <Table.Cell className="py-3 pl-4 text-right text-xs text-zinc-400 tabular-nums bg-transparent!">
+                      <Table.Cell
+                        className={`py-3 pl-4 text-right text-xs text-zinc-400 tabular-nums !bg-transparent ${
+                          isSingle
+                            ? "!border-b-0"
+                            : "border-b border-zinc-100/80"
+                        }`}
+                      >
                         {formatRelativeTime(doc.created_at)}
                       </Table.Cell>
                     </Table.Row>
