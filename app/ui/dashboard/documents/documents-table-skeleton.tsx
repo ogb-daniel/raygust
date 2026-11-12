@@ -41,7 +41,7 @@ export default function DocumentsTableSkeleton() {
           >
             <div className="col-span-6 flex items-center gap-2.5 w-full">
               <Skeleton className="h-6 w-9 rounded-md bg-zinc-100 shrink-0" />
-              <div className="space-y-1 w-full max-w-[200px]">
+              <div className="space-y-1 w-full max-w-50">
                 <Skeleton className="h-4 w-full rounded bg-zinc-100" />
                 <Skeleton className="h-3 w-24 rounded bg-zinc-100" />
               </div>

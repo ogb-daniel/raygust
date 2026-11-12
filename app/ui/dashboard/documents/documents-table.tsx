@@ -393,29 +393,29 @@ export default function DocumentsTable({
         </div>
       ) : (
         <Table
-          className={`w-full !bg-transparent !p-0 !rounded-none [&_td]:!rounded-none [&_th]:!rounded-none ${
-            isSingle ? "[&_td]:!border-b-0" : ""
+          className={`w-full bg-transparent! p-0! rounded-none! [&_td]:rounded-none! [&_th]:rounded-none! ${
+            isSingle ? "[&_td]:border-b-0!" : ""
           }`}
         >
-          <Table.ScrollContainer className="!bg-transparent">
+          <Table.ScrollContainer className="bg-transparent!">
             <Table.Content
               aria-label="Documents repository"
-              className="!bg-transparent"
+              className="bg-transparent!"
             >
-              <Table.Header className="!bg-transparent !border-b !border-zinc-100">
+              <Table.Header className="bg-transparent! border-b! border-zinc-100!">
                 <Table.Column
                   isRowHeader
-                  className="py-3 px-4 text-left text-xs font-semibold text-zinc-400 uppercase tracking-wider !bg-transparent after:hidden"
+                  className="py-3 px-4 text-left text-xs font-semibold text-zinc-400 uppercase tracking-wider bg-transparent! after:hidden"
                 >
                   Document
                 </Table.Column>
-                <Table.Column className="py-3 px-4 text-left text-xs font-semibold text-zinc-400 uppercase tracking-wider !bg-transparent after:hidden">
+                <Table.Column className="py-3 px-4 text-left text-xs font-semibold text-zinc-400 uppercase tracking-wider bg-transparent! after:hidden">
                   Status
                 </Table.Column>
-                <Table.Column className="py-3 px-4 text-left text-xs font-semibold text-zinc-400 uppercase tracking-wider !bg-transparent after:hidden">
+                <Table.Column className="py-3 px-4 text-left text-xs font-semibold text-zinc-400 uppercase tracking-wider bg-transparent! after:hidden">
                   Uploaded
                 </Table.Column>
-                <Table.Column className="py-3 px-4 text-right text-xs font-semibold text-zinc-400 uppercase tracking-wider !bg-transparent after:hidden">
+                <Table.Column className="py-3 px-4 text-right text-xs font-semibold text-zinc-400 uppercase tracking-wider bg-transparent! after:hidden">
                   Actions
                 </Table.Column>
               </Table.Header>
@@ -428,12 +428,14 @@ export default function DocumentsTable({
                       key={doc.id}
                       className={`group ${
                         isSingle ? "border-b-0" : "border-b border-zinc-100"
-                      } transition-colors hover:bg-zinc-50/70 !bg-transparent`}
+                      } transition-colors hover:bg-zinc-50/70 bg-transparent!`}
                     >
                       {/* Document Name Cell */}
                       <Table.Cell
-                        className={`py-3.5 px-4 !bg-transparent ${
-                          isSingle ? "!border-b-0" : "border-b border-zinc-100/80"
+                        className={`py-3.5 px-4 bg-transparent! ${
+                          isSingle
+                            ? "border-b-0!"
+                            : "border-b border-zinc-100/80"
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
@@ -461,8 +463,10 @@ export default function DocumentsTable({
 
                       {/* Status Cell */}
                       <Table.Cell
-                        className={`py-3.5 px-4 whitespace-nowrap !bg-transparent ${
-                          isSingle ? "!border-b-0" : "border-b border-zinc-100/80"
+                        className={`py-3.5 px-4 whitespace-nowrap bg-transparent! ${
+                          isSingle
+                            ? "border-b-0!"
+                            : "border-b border-zinc-100/80"
                         }`}
                       >
                         <StatusBadge
@@ -473,8 +477,10 @@ export default function DocumentsTable({
 
                       {/* Uploaded Date Cell */}
                       <Table.Cell
-                        className={`py-3.5 px-4 whitespace-nowrap text-xs text-zinc-400 tabular-nums !bg-transparent ${
-                          isSingle ? "!border-b-0" : "border-b border-zinc-100/80"
+                        className={`py-3.5 px-4 whitespace-nowrap text-xs text-zinc-400 tabular-nums bg-transparent! ${
+                          isSingle
+                            ? "border-b-0!"
+                            : "border-b border-zinc-100/80"
                         }`}
                       >
                         <span title={formatFullDate(doc.created_at)}>
@@ -484,8 +490,10 @@ export default function DocumentsTable({
 
                       {/* Actions Cell */}
                       <Table.Cell
-                        className={`py-3.5 px-4 text-right whitespace-nowrap !bg-transparent ${
-                          isSingle ? "!border-b-0" : "border-b border-zinc-100/80"
+                        className={`py-3.5 px-4 text-right whitespace-nowrap bg-transparent! ${
+                          isSingle
+                            ? "border-b-0!"
+                            : "border-b border-zinc-100/80"
                         }`}
                       >
                         <Button

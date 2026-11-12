@@ -155,26 +155,26 @@ export default function RecentDocuments({
         </div>
       ) : (
         <Table
-          className={`w-full mt-2 !bg-transparent !p-0 !rounded-none [&_td]:!rounded-none [&_th]:!rounded-none ${
-            isSingle ? "[&_td]:!border-b-0" : ""
+          className={`w-full mt-2 bg-transparent! p-0! rounded-none! [&_td]:rounded-none! [&_th]:rounded-none! ${
+            isSingle ? "[&_td]:border-b-0!" : ""
           }`}
         >
-          <Table.ScrollContainer className="!bg-transparent">
+          <Table.ScrollContainer className="bg-transparent!">
             <Table.Content
               aria-label="Recent uploaded documents"
-              className="!bg-transparent"
+              className="bg-transparent!"
             >
-              <Table.Header className="!bg-transparent !border-b !border-zinc-100">
+              <Table.Header className="bg-transparent! border-b! border-zinc-100!">
                 <Table.Column
                   isRowHeader
-                  className="py-2.5 text-left text-xs font-semibold text-zinc-400 !bg-transparent after:hidden"
+                  className="py-2.5 text-left text-xs font-semibold text-zinc-400 bg-transparent! after:hidden"
                 >
                   Filename
                 </Table.Column>
-                <Table.Column className="py-2.5 text-left text-xs font-semibold text-zinc-400 !bg-transparent after:hidden">
+                <Table.Column className="py-2.5 text-left text-xs font-semibold text-zinc-400 bg-transparent! after:hidden">
                   Status
                 </Table.Column>
-                <Table.Column className="py-2.5 text-right text-xs font-semibold text-zinc-400 !bg-transparent after:hidden">
+                <Table.Column className="py-2.5 text-right text-xs font-semibold text-zinc-400 bg-transparent! after:hidden">
                   Uploaded
                 </Table.Column>
               </Table.Header>
