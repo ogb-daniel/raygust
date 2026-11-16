@@ -1,14 +1,23 @@
 import ConversationsSidebar from "@/app/ui/dashboard/conversations/conversations-sidebar";
 import ChatPlayground from "@/app/ui/dashboard/conversations/chat-playground";
 
-export default function ConversationsPage() {
+interface ConversationsPageProps {
+  searchParams?: Promise<{ id?: string }>;
+}
+
+export default async function ConversationsPage({
+  searchParams,
+}: ConversationsPageProps) {
+  const resolvedParams = searchParams ? await searchParams : {};
+  const selectedId = resolvedParams.id;
+
   return (
     <div className="flex flex-col lg:flex-row gap-6 flex-1 min-h-[640px] h-full">
       {/* Left Column: Recent Chats Sidebar */}
-      <ConversationsSidebar />
+      <ConversationsSidebar initialConversationId={selectedId} />
 
       {/* Right Column: Title + Main Chat Workspace */}
-      <ChatPlayground />
+      <ChatPlayground initialConversationId={selectedId} />
     </div>
   );
 }
