@@ -16,7 +16,6 @@ import {
   useConversationsStore,
   type ConversationSession,
 } from "@/lib/stores/conversations";
-import { toast } from "sonner";
 
 function groupConversations(conversations: ConversationSession[]) {
   const groups: {
@@ -55,7 +54,13 @@ function groupConversations(conversations: ConversationSession[]) {
   return groups;
 }
 
-export default function ConversationsSidebar() {
+interface ConversationsSidebarProps {
+  initialConversationId?: string;
+}
+
+export default function ConversationsSidebar({
+  initialConversationId,
+}: ConversationsSidebarProps) {
   const {
     conversations,
     activeConversationId,
@@ -63,6 +68,8 @@ export default function ConversationsSidebar() {
     startNewChat,
     deleteConversation,
     renameConversation,
+    fetchServerConversations,
+    isLoadingConversations,
   } = useConversationsStore();
 
   const [mounted, setMounted] = useState(false);
@@ -84,7 +91,11 @@ export default function ConversationsSidebar() {
 
   useEffect(() => {
     setMounted(true);
-  }, []);
+    fetchServerConversations();
+    if (initialConversationId) {
+      setActiveConversationId(initialConversationId);
+    }
+  }, [fetchServerConversations, initialConversationId, setActiveConversationId]);
 
   // Filter conversations by search query
   const filteredConversations = useMemo(() => {
@@ -107,7 +118,6 @@ export default function ConversationsSidebar() {
   const handleSaveRename = () => {
     if (convToRename && newTitle.trim()) {
       renameConversation(convToRename.id, newTitle.trim());
-      toast.success("Chat renamed");
       setConvToRename(null);
     }
   };
@@ -120,7 +130,6 @@ export default function ConversationsSidebar() {
   const handleConfirmDelete = () => {
     if (convToDelete) {
       deleteConversation(convToDelete.id);
-      toast.success("Chat deleted");
       setConvToDelete(null);
     }
   };
@@ -186,7 +195,16 @@ export default function ConversationsSidebar() {
 
       {/* Conversations List */}
       <div className="flex-1 overflow-y-auto p-3 space-y-4">
-        {conversations.length === 0 ? (
+        {isLoadingConversations && conversations.length === 0 ? (
+          <div className="space-y-2 py-2">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <div
+                key={i}
+                className="h-9 w-full bg-zinc-100 rounded-xl animate-pulse"
+              />
+            ))}
+          </div>
+        ) : conversations.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 px-3 text-center">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-100 text-zinc-400 mb-2.5">
               <MessageSquare className="h-5 w-5" />
