@@ -9,6 +9,9 @@ export type DocumentResponse = components["schemas"]["DocumentResponse"];
 export type DocumentListResponse =
   components["schemas"]["DocumentListResponse"];
 export type DocumentStatus = components["schemas"]["DocumentStatus"];
+export type ChatRequest = components["schemas"]["ChatRequest"];
+export type ChatEndpointResponse =
+  components["schemas"]["ChatEndpointResponse"];
 export interface ConversationItem {
   id: string;
   title?: string;
