@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@heroui/react";
 import { MessageSquare, ArrowRight, ChevronRight, Plus } from "lucide-react";
-import type { ConversationItem } from "@/lib/api/client";
+import type { ConversationListResponse } from "@/lib/api/client";
 
 interface RecentConversationsProps {
-  conversations?: ConversationItem[];
+  conversations?: ConversationListResponse;
 }
 
 function formatRelativeTime(dateString: string): string {
@@ -90,15 +90,27 @@ export default function RecentConversations({
         </div>
       ) : (
         <div className="flex flex-col gap-2 mt-3">
-          {recentList.map((conv) => {
-            const title = conv.title?.trim() || "Untitled Conversation";
+          {recentList.map((convRaw: any, idx: number) => {
+            const id = String(convRaw.id ?? convRaw.conversation_id ?? idx);
+            const title =
+              String(convRaw.title ?? convRaw.name ?? "").trim() ||
+              "Untitled Conversation";
+            const createdAt = String(
+              convRaw.created_at ?? convRaw.updated_at ?? "",
+            );
+            const messageCount =
+              typeof convRaw.message_count === "number"
+                ? convRaw.message_count
+                : Array.isArray(convRaw.messages)
+                  ? convRaw.messages.length
+                  : undefined;
 
             return (
               <Button
-                key={conv.id}
+                key={id}
                 variant="ghost"
                 onPress={() =>
-                  router.push(`/dashboard/conversations?id=${conv.id}`)
+                  router.push(`/dashboard/conversations?id=${id}`)
                 }
                 className="cursor-pointer group flex w-full h-auto items-center justify-between gap-3 rounded-xl border border-zinc-100/80 bg-zinc-50/40 p-3 text-left transition-all duration-150 hover:bg-zinc-50 hover:border-zinc-200 hover:shadow-2xs active:scale-[0.99]"
               >
@@ -112,15 +124,14 @@ export default function RecentConversations({
                     </p>
                     <div className="flex items-center gap-2 mt-1 text-xs text-zinc-400 leading-none">
                       <span className="tabular-nums">
-                        {formatRelativeTime(conv.created_at)}
+                        {formatRelativeTime(createdAt)}
                       </span>
-                      {typeof conv.message_count === "number" &&
-                        conv.message_count > 0 && (
-                          <>
-                            <span className="h-1 w-1 rounded-full bg-zinc-300" />
-                            <span>{conv.message_count} messages</span>
-                          </>
-                        )}
+                      {typeof messageCount === "number" && messageCount > 0 && (
+                        <>
+                          <span className="h-1 w-1 rounded-full bg-zinc-300" />
+                          <span>{messageCount} messages</span>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>
