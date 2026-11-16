@@ -1,5 +1,6 @@
 import RecentConversations from "@/app/ui/dashboard/recent-conversations";
-import { apiFetch, type ConversationItem } from "@/lib/api/client";
+import { listConversationsAction } from "@/lib/chat/actions";
+import type { ConversationListResponse } from "@/lib/api/client";
 import { Skeleton } from "@heroui/react";
 
 export function RecentConversationsSkeleton() {
@@ -40,28 +41,13 @@ export function RecentConversationsSkeleton() {
 }
 
 export default async function RecentConversationsSection() {
-  let conversations: ConversationItem[] = [];
+  let conversations: ConversationListResponse = [];
 
   try {
-    const data = await apiFetch<any[]>("/api/v1/conversations/");
-    if (data) {
-      const rawList = Array.isArray(data)
-        ? data
-        : (data as any)?.conversations ?? [];
-
-      conversations = rawList.map((item: any) => ({
-        id: item.id ?? item.conversation_id ?? String(Math.random()),
-        title: item.title ?? item.name ?? "Untitled Conversation",
-        created_at: item.created_at ?? item.updated_at ?? new Date().toISOString(),
-        message_count:
-          item.message_count ??
-          (Array.isArray(item.messages) ? item.messages.length : undefined),
-      }));
-    }
+    conversations = await listConversationsAction();
   } catch (error) {
     console.error("Error streaming recent conversations:", error);
   }
 
   return <RecentConversations conversations={conversations} />;
 }
-
