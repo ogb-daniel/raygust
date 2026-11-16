@@ -448,15 +448,10 @@ export default function DocumentsTable({
                             <p className="truncate text-sm font-medium text-zinc-900 group-hover:text-zinc-950">
                               {doc.filename}
                             </p>
-                            {doc.error_message ? (
-                              <p className="truncate text-xs text-rose-500 mt-0.5">
-                                {doc.error_message}
-                              </p>
-                            ) : (
-                              <p className="text-[11px] text-zinc-400 mt-0.5">
-                                {doc.content_type || "text/plain"}
-                              </p>
-                            )}
+
+                            <p className="text-[11px] text-zinc-400 mt-0.5">
+                              {doc.content_type || "text/plain"}
+                            </p>
                           </div>
                         </div>
                       </Table.Cell>
