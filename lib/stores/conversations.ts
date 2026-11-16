@@ -1,5 +1,10 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
+import {
+  listConversationsAction,
+  getConversationAction,
+  deleteConversationAction,
+} from "@/lib/chat/actions";
 
 export interface ChatMessage {
   id: string;
@@ -30,6 +35,9 @@ interface CreateConversationParams {
 interface ConversationsState {
   conversations: ConversationSession[];
   activeConversationId: string | null;
+  isLoadingConversations: boolean;
+  isLoadingMessages: boolean;
+
   setActiveConversationId: (id: string | null) => void;
   startNewChat: () => void;
   createConversation: () => string;
@@ -38,7 +46,11 @@ interface ConversationsState {
     conversationId: string,
     message: Omit<ChatMessage, "id" | "createdAt">,
   ) => ChatMessage;
-  deleteConversation: (id: string) => void;
+
+  // Server synchronization
+  fetchServerConversations: () => Promise<void>;
+  loadConversationMessages: (conversationId: string) => Promise<void>;
+  deleteConversation: (id: string) => Promise<void>;
   renameConversation: (id: string, newTitle: string) => void;
   clearAllConversations: () => void;
 }
@@ -48,8 +60,19 @@ export const useConversationsStore = create<ConversationsState>()(
     (set, get) => ({
       conversations: [],
       activeConversationId: null,
+      isLoadingConversations: false,
+      isLoadingMessages: false,
 
-      setActiveConversationId: (id) => set({ activeConversationId: id }),
+      setActiveConversationId: (id) => {
+        set({ activeConversationId: id });
+        if (id) {
+          // If messages are not loaded yet or empty, fetch them from server
+          const current = get().conversations.find((c) => c.id === id);
+          if (!current || current.messages.length === 0) {
+            get().loadConversationMessages(id);
+          }
+        }
+      },
 
       startNewChat: () => set({ activeConversationId: null }),
 
@@ -132,18 +155,103 @@ export const useConversationsStore = create<ConversationsState>()(
         return fullMessage;
       },
 
-      deleteConversation: (id) => {
+      fetchServerConversations: async () => {
+        set({ isLoadingConversations: true });
+        try {
+          const serverList = await listConversationsAction();
+          if (!serverList || !Array.isArray(serverList)) {
+            set({ isLoadingConversations: false });
+            return;
+          }
+
+          set((state) => {
+            const existingMap = new Map(state.conversations.map((c) => [c.id, c]));
+
+            const merged = serverList.map((item: any) => {
+              const id = String(item.id ?? item.conversation_id);
+              const existing = existingMap.get(id);
+              if (existing) {
+                return {
+                  ...existing,
+                  title: String(item.title ?? item.name ?? existing.title),
+                  updatedAt: String(item.updated_at ?? existing.updatedAt),
+                };
+              }
+
+              return {
+                id,
+                title: String(item.title ?? item.name ?? "New Chat"),
+                createdAt: String(item.created_at ?? item.updated_at ?? new Date().toISOString()),
+                updatedAt: String(item.updated_at ?? item.created_at ?? new Date().toISOString()),
+                messages: [],
+                useRag: true,
+              };
+            });
+
+            return {
+              conversations: merged,
+              isLoadingConversations: false,
+            };
+          });
+        } catch (error) {
+          console.error("Error syncing server conversations:", error);
+          set({ isLoadingConversations: false });
+        }
+      },
+
+      loadConversationMessages: async (conversationId: string) => {
+        set({ isLoadingMessages: true });
+        try {
+          const details = (await getConversationAction(conversationId)) as Record<string, any>;
+          if (details && Array.isArray(details.messages)) {
+            const mappedMessages: ChatMessage[] = details.messages.map((m: any, idx: number) => ({
+              id: String(m.id ?? `msg-${idx}`),
+              role: m.role === "user" ? ("user" as const) : ("assistant" as const),
+              content: String(m.content ?? ""),
+              createdAt: String(m.created_at ?? new Date().toISOString()),
+              modelUsed: typeof m.model_used === "string" ? m.model_used : undefined,
+            }));
+
+            set((state) => ({
+              conversations: state.conversations.map((c) =>
+                c.id === conversationId
+                  ? {
+                      ...c,
+                      title: String(details.title ?? details.name ?? c.title),
+                      updatedAt: String(details.updated_at ?? c.updatedAt),
+                      messages: mappedMessages,
+                    }
+                  : c,
+              ),
+              isLoadingMessages: false,
+            }));
+          } else {
+            set({ isLoadingMessages: false });
+          }
+        } catch (error) {
+          console.error("Error loading conversation messages:", error);
+          set({ isLoadingMessages: false });
+        }
+      },
+
+      deleteConversation: async (id: string) => {
+        // Optimistic removal locally
         set((state) => {
           const nextConvs = state.conversations.filter((c) => c.id !== id);
           const nextActiveId =
-            state.activeConversationId === id
-              ? (nextConvs[0]?.id ?? null)
-              : state.activeConversationId;
+            state.activeConversationId === id ? null : state.activeConversationId;
           return {
             conversations: nextConvs,
             activeConversationId: nextActiveId,
           };
         });
+
+        // Call server DELETE endpoint
+        try {
+          await deleteConversationAction(id);
+        } catch (error) {
+          console.error("Error deleting conversation on server:", error);
+        }
       },
 
       renameConversation: (id, newTitle) => {
