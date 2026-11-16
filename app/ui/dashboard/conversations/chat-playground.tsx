@@ -13,12 +13,21 @@ import ConversationDetailsModal from "@/app/ui/dashboard/conversations/conversat
 import { Info } from "lucide-react";
 import { toast } from "sonner";
 
-export default function ChatPlayground() {
+interface ChatPlaygroundProps {
+  initialConversationId?: string;
+}
+
+export default function ChatPlayground({
+  initialConversationId,
+}: ChatPlaygroundProps) {
   const {
     conversations,
     activeConversationId,
+    setActiveConversationId,
     createConversationWithServerId,
+    fetchServerConversations,
     addMessage,
+    isLoadingMessages,
   } = useConversationsStore();
 
   const [mounted, setMounted] = useState(false);
@@ -33,7 +42,10 @@ export default function ChatPlayground() {
 
   useEffect(() => {
     setMounted(true);
-  }, []);
+    if (initialConversationId) {
+      setActiveConversationId(initialConversationId);
+    }
+  }, [initialConversationId, setActiveConversationId]);
 
   // Find active conversation if activeConversationId is set
   const activeConversation: ConversationSession | null =
@@ -66,6 +78,9 @@ export default function ChatPlayground() {
         });
 
         setPendingDraftQuery(null);
+
+        // Sync with server conversations list in the background
+        fetchServerConversations();
       } catch (err: unknown) {
         const errorMessage =
           err instanceof Error
@@ -185,6 +200,7 @@ export default function ChatPlayground() {
         <MessageThread
           messages={displayedMessages}
           isGenerating={isGenerating}
+          isLoading={isLoadingMessages}
           onSelectPrompt={(prompt) => setPendingPrompt(prompt)}
         />
 
