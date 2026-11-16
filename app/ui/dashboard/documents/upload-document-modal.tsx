@@ -143,12 +143,12 @@ export default function UploadDocumentModal({
         <Modal.Container size="md">
           <Modal.Dialog className="rounded-3xl border border-zinc-200/80 bg-white p-6 shadow-2xl">
             {/* Header */}
-            <Modal.Header className="flex items-center justify-between pb-4 border-b border-zinc-100">
-              <div>
-                <Modal.Heading className="text-lg font-semibold tracking-tight text-zinc-900">
+            <Modal.Header className="flex flex-row items-center justify-between w-full text-left pb-4 border-b border-zinc-100 pr-8">
+              <div className="text-left">
+                <Modal.Heading className="text-lg font-semibold tracking-tight text-zinc-900 text-left">
                   Upload Document
                 </Modal.Heading>
-                <p className="text-xs text-zinc-500 mt-0.5">
+                <p className="text-xs text-zinc-500 mt-0.5 text-left">
                   Index and process files for natural language Q&A.
                 </p>
               </div>
