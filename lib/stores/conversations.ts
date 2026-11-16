@@ -11,26 +11,35 @@ export interface ChatMessage {
 }
 
 export interface ConversationSession {
-  id: string;
+  id: string; // Server-assigned conversation UUID
   title: string;
   createdAt: string;
   updatedAt: string;
   messages: ChatMessage[];
-  useRag: boolean;
+  useRag?: boolean;
+}
+
+interface CreateConversationParams {
+  id: string;
+  query: string;
+  answer: string;
+  modelUsed?: string;
+  contextInjected?: boolean;
 }
 
 interface ConversationsState {
   conversations: ConversationSession[];
   activeConversationId: string | null;
   setActiveConversationId: (id: string | null) => void;
-  createConversation: (title?: string) => string;
+  startNewChat: () => void;
+  createConversation: () => string;
+  createConversationWithServerId: (params: CreateConversationParams) => void;
   addMessage: (
     conversationId: string,
     message: Omit<ChatMessage, "id" | "createdAt">,
   ) => ChatMessage;
   deleteConversation: (id: string) => void;
   renameConversation: (id: string, newTitle: string) => void;
-  toggleUseRag: (conversationId: string, useRag: boolean) => void;
   clearAllConversations: () => void;
 }
 
@@ -42,22 +51,60 @@ export const useConversationsStore = create<ConversationsState>()(
 
       setActiveConversationId: (id) => set({ activeConversationId: id }),
 
-      createConversation: (title = "New Conversation") => {
-        const id = crypto.randomUUID();
+      startNewChat: () => set({ activeConversationId: null }),
+
+      // Legacy alias for startNewChat
+      createConversation: () => {
+        set({ activeConversationId: null });
+        return "";
+      },
+
+      /**
+       * Registers a newly created conversation using the server-returned conversation_id
+       */
+      createConversationWithServerId: ({
+        id,
+        query,
+        answer,
+        modelUsed,
+        contextInjected,
+      }) => {
         const now = new Date().toISOString();
+        const title =
+          query.length > 36 ? `${query.slice(0, 36).trim()}...` : query;
+
+        const userMsg: ChatMessage = {
+          id: crypto.randomUUID(),
+          role: "user",
+          content: query,
+          createdAt: now,
+        };
+
+        const assistantMsg: ChatMessage = {
+          id: crypto.randomUUID(),
+          role: "assistant",
+          content: answer,
+          modelUsed,
+          contextInjected,
+          createdAt: now,
+        };
+
         const newConv: ConversationSession = {
           id,
           title,
           createdAt: now,
           updatedAt: now,
-          messages: [],
+          messages: [userMsg, assistantMsg],
           useRag: true,
         };
+
         set((state) => ({
-          conversations: [newConv, ...state.conversations],
+          conversations: [
+            newConv,
+            ...state.conversations.filter((c) => c.id !== id),
+          ],
           activeConversationId: id,
         }));
-        return id;
       },
 
       addMessage: (conversationId, message) => {
@@ -72,22 +119,8 @@ export const useConversationsStore = create<ConversationsState>()(
         set((state) => ({
           conversations: state.conversations.map((conv) => {
             if (conv.id === conversationId) {
-              // Auto-generate title from first user query if still default title
-              let title = conv.title;
-              if (
-                conv.messages.length === 0 &&
-                message.role === "user" &&
-                (conv.title === "New Conversation" || conv.title === "New Chat")
-              ) {
-                title =
-                  message.content.length > 36
-                    ? `${message.content.slice(0, 36).trim()}...`
-                    : message.content;
-              }
-
               return {
                 ...conv,
-                title,
                 updatedAt: now,
                 messages: [...conv.messages, fullMessage],
               };
@@ -117,14 +150,6 @@ export const useConversationsStore = create<ConversationsState>()(
         set((state) => ({
           conversations: state.conversations.map((c) =>
             c.id === id ? { ...c, title: newTitle.trim() || c.title } : c,
-          ),
-        }));
-      },
-
-      toggleUseRag: (conversationId, useRag) => {
-        set((state) => ({
-          conversations: state.conversations.map((c) =>
-            c.id === conversationId ? { ...c, useRag } : c,
           ),
         }));
       },
