@@ -82,16 +82,16 @@ export default function CreateApiKeyModal({
         <Modal.Container size="md">
           <Modal.Dialog className="rounded-3xl border border-zinc-200/80 bg-white p-6 shadow-2xl">
             {/* Header */}
-            <Modal.Header className="flex items-center justify-between pb-4 border-b border-zinc-100">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-100 text-zinc-700">
+            <Modal.Header className="flex flex-row items-center justify-between w-full text-left pb-4 border-b border-zinc-100 pr-8">
+              <div className="flex items-center gap-3 text-left">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-700">
                   <Key className="h-4 w-4" />
                 </div>
-                <div>
-                  <Modal.Heading className="text-base font-semibold tracking-tight text-zinc-900">
+                <div className="text-left">
+                  <Modal.Heading className="text-base font-semibold tracking-tight text-zinc-900 text-left">
                     {createdKey ? "Save Secret Key" : "Create Secret Key"}
                   </Modal.Heading>
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-zinc-500 text-left">
                     {createdKey
                       ? "Store this key safely. It will not be shown again."
                       : "Generate an API key to connect your applications."}
