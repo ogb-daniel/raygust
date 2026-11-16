@@ -17,6 +17,7 @@ import { type ChatMessage } from "@/lib/stores/conversations";
 interface MessageThreadProps {
   messages: ChatMessage[];
   isGenerating: boolean;
+  isLoading?: boolean;
   onSelectPrompt?: (prompt: string) => void;
 }
 
@@ -136,6 +137,7 @@ function FormattedMessageContent({ content }: { content: string }) {
 export default function MessageThread({
   messages,
   isGenerating,
+  isLoading,
   onSelectPrompt,
 }: MessageThreadProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -153,6 +155,24 @@ export default function MessageThread({
       setCopiedId((curr) => (curr === messageId ? null : curr));
     }, 2000);
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex-1 p-6 space-y-4 animate-pulse overflow-hidden">
+        <div className="flex items-start gap-3 max-w-[70%]">
+          <div className="h-7 w-7 rounded-xl bg-zinc-100 shrink-0" />
+          <div className="h-14 w-full bg-zinc-100 rounded-2xl rounded-tl-xs" />
+        </div>
+        <div className="flex items-end justify-end max-w-[60%] ml-auto">
+          <div className="h-10 w-full bg-zinc-100 rounded-2xl rounded-tr-xs" />
+        </div>
+        <div className="flex items-start gap-3 max-w-[80%]">
+          <div className="h-7 w-7 rounded-xl bg-zinc-100 shrink-0" />
+          <div className="h-20 w-full bg-zinc-100 rounded-2xl rounded-tl-xs" />
+        </div>
+      </div>
+    );
+  }
 
   // Empty state when conversation has no messages yet
   if (messages.length === 0 && !isGenerating) {
