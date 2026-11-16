@@ -4,8 +4,14 @@ import {
   apiFetch,
   type ChatRequest,
   type ChatEndpointResponse,
+  type ConversationListResponse,
+  type ConversationDetailResponse,
 } from "@/lib/api/client";
 
+/**
+ * Sends a chat query to the backend.
+ * If conversation_id is omitted, the server creates a new conversation.
+ */
 export async function sendChatMessageAction(
   request: ChatRequest,
 ): Promise<ChatEndpointResponse> {
@@ -24,5 +30,39 @@ export async function sendChatMessageAction(
   return apiFetch<ChatEndpointResponse>("/api/v1/chat/", {
     method: "POST",
     body: JSON.stringify(payload),
+  });
+}
+
+/**
+ * Fetches all conversations for the user from the backend.
+ */
+export async function listConversationsAction(): Promise<ConversationListResponse> {
+  return apiFetch<ConversationListResponse>("/api/v1/conversations/", {
+    method: "GET",
+  });
+}
+
+/**
+ * Fetches a single conversation with its message history from the backend.
+ */
+export async function getConversationAction(
+  conversationId: string,
+): Promise<ConversationDetailResponse> {
+  return apiFetch<ConversationDetailResponse>(
+    `/api/v1/conversations/${conversationId}`,
+    {
+      method: "GET",
+    },
+  );
+}
+
+/**
+ * Deletes a conversation from the backend server.
+ */
+export async function deleteConversationAction(
+  conversationId: string,
+): Promise<void> {
+  await apiFetch<void>(`/api/v1/conversations/${conversationId}`, {
+    method: "DELETE",
   });
 }
