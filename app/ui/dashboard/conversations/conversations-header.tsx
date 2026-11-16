@@ -18,7 +18,7 @@ interface ConversationsHeaderProps {
 export default function ConversationsHeader({
   onDetailsClick,
 }: ConversationsHeaderProps) {
-  const { conversations, activeConversationId, createConversation } =
+  const { conversations, activeConversationId, startNewChat } =
     useConversationsStore();
   const [mounted, setMounted] = useState(false);
 
@@ -84,7 +84,7 @@ export default function ConversationsHeader({
           <Button
             variant="outline"
             size="sm"
-            onPress={() => createConversation()}
+            onPress={() => startNewChat()}
             className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-zinc-900 bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-white shadow-xs hover:bg-zinc-800 transition-all active:scale-[0.98]"
           >
             <Plus className="h-3.5 w-3.5" />
