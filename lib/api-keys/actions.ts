@@ -32,3 +32,16 @@ export async function createApiKeyAction(
     body: JSON.stringify({ name: trimmedName }),
   });
 }
+
+/**
+ * Revokes and deletes an API key.
+ */
+export async function revokeApiKeyAction(keyId: string): Promise<void> {
+  if (!keyId) {
+    throw new Error("Key ID is required.");
+  }
+
+  await apiFetch<void>(`/api/v1/api-keys/${keyId}`, {
+    method: "DELETE",
+  });
+}
