@@ -33,6 +33,20 @@
   border-bottom: none !important;
   border-bottom-width: 0px !important;
 }
+
+/* HeroUI Modal Header reset - ensures modal header is always left-aligned and row-oriented */
+.modal__header {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  text-align: left !important;
+  width: 100% !important;
+}
+
+.modal__heading {
+  text-align: left !important;
+}
 html {
   scrollbar-gutter: stable;
 }

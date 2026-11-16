@@ -1,20 +1,18 @@
+import { Suspense } from "react";
 import ApiKeysHeader from "@/app/ui/dashboard/api-keys/api-keys-header";
+import ApiKeysTableSection from "@/app/ui/dashboard/sections/api-keys-table-section";
+import ApiKeysTableSkeleton from "@/app/ui/dashboard/api-keys/api-keys-table-skeleton";
 
 export default function ApiKeysPage() {
   return (
-    <div className="flex flex-col space-y-6">
+    <div className="space-y-6">
       {/* Component 1: Header & Create Key Modal */}
       <ApiKeysHeader />
 
-      {/* Component 2 Placeholder: Table */}
-      <div className="rounded-2xl border border-dashed border-zinc-200 bg-white p-12 text-center">
-        <p className="text-sm font-medium text-zinc-700">
-          API Keys Table (Component 2)
-        </p>
-        <p className="mt-1 text-xs text-zinc-400">
-          Component 1 (Header & Create Modal) is ready for review. Click &ldquo;Create Key&rdquo; above to test.
-        </p>
-      </div>
+      {/* Component 2 & 3: Streamed API Keys Table */}
+      <Suspense fallback={<ApiKeysTableSkeleton />}>
+        <ApiKeysTableSection />
+      </Suspense>
     </div>
   );
 }
