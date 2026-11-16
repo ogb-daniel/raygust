@@ -59,7 +59,7 @@ export default function ConversationsSidebar() {
     conversations,
     activeConversationId,
     setActiveConversationId,
-    createConversation,
+    startNewChat,
     deleteConversation,
     renameConversation,
   } = useConversationsStore();
@@ -68,13 +68,15 @@ export default function ConversationsSidebar() {
   const [searchQuery, setSearchQuery] = useState("");
 
   // Rename state
-  const [convToRename, setConvToRename] =
-    useState<ConversationSession | null>(null);
+  const [convToRename, setConvToRename] = useState<ConversationSession | null>(
+    null,
+  );
   const [newTitle, setNewTitle] = useState("");
 
   // Delete state
-  const [convToDelete, setConvToDelete] =
-    useState<ConversationSession | null>(null);
+  const [convToDelete, setConvToDelete] = useState<ConversationSession | null>(
+    null,
+  );
 
   // Active menu popover state
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -138,7 +140,7 @@ export default function ConversationsSidebar() {
   }
 
   return (
-    <div className="w-full lg:w-72 shrink-0 flex flex-col rounded-3xl border border-zinc-200/80 bg-white shadow-xs overflow-hidden h-[650px]">
+    <div className="w-full lg:w-72 shrink-0 flex flex-col rounded-3xl border border-zinc-200/80 bg-white shadow-xs overflow-hidden ">
       {/* Top Header */}
       <div className="p-4 border-b border-zinc-100 space-y-3">
         <div className="flex items-center justify-between">
@@ -149,7 +151,7 @@ export default function ConversationsSidebar() {
             isIconOnly
             size="sm"
             variant="ghost"
-            onPress={() => createConversation()}
+            onPress={() => startNewChat()}
             className="cursor-pointer h-7 w-7 text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 rounded-lg"
             aria-label="Create new conversation"
           >
@@ -195,7 +197,7 @@ export default function ConversationsSidebar() {
             <Button
               variant="outline"
               size="sm"
-              onPress={() => createConversation()}
+              onPress={() => startNewChat()}
               className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-700 shadow-2xs hover:bg-zinc-50"
             >
               <Plus className="h-3 w-3" />
@@ -466,7 +468,9 @@ function ConversationItem({
         <button
           onClick={onToggleMenu}
           className={`cursor-pointer p-1 rounded-lg text-zinc-400 hover:text-zinc-700 hover:bg-zinc-200/60 transition-all ${
-            isActive || isMenuOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+            isActive || isMenuOpen
+              ? "opacity-100"
+              : "opacity-0 group-hover:opacity-100"
           }`}
           aria-label="Conversation options"
         >
@@ -499,4 +503,3 @@ function ConversationItem({
     </div>
   );
 }
-
