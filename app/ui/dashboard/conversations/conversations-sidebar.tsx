@@ -16,6 +16,7 @@ import {
   useConversationsStore,
   type ConversationSession,
 } from "@/lib/stores/conversations";
+import { toast } from "sonner";
 
 function groupConversations(conversations: ConversationSession[]) {
   const groups: {
@@ -106,6 +107,7 @@ export default function ConversationsSidebar() {
   const handleSaveRename = () => {
     if (convToRename && newTitle.trim()) {
       renameConversation(convToRename.id, newTitle.trim());
+      toast.success("Chat renamed");
       setConvToRename(null);
     }
   };
@@ -118,6 +120,7 @@ export default function ConversationsSidebar() {
   const handleConfirmDelete = () => {
     if (convToDelete) {
       deleteConversation(convToDelete.id);
+      toast.success("Chat deleted");
       setConvToDelete(null);
     }
   };

@@ -11,6 +11,7 @@ import MessageThread from "@/app/ui/dashboard/conversations/message-thread";
 import ChatInputBar from "@/app/ui/dashboard/conversations/chat-input-bar";
 import ConversationDetailsModal from "@/app/ui/dashboard/conversations/conversation-details-modal";
 import { Info } from "lucide-react";
+import { toast } from "sonner";
 
 export default function ChatPlayground() {
   const {
@@ -70,7 +71,7 @@ export default function ChatPlayground() {
           err instanceof Error
             ? err.message
             : "Failed to start conversation. Please try again.";
-        alert(`Error: ${errorMessage}`);
+        toast.error(errorMessage);
         setPendingDraftQuery(null);
       } finally {
         setIsGenerating(false);
@@ -110,6 +111,7 @@ export default function ChatPlayground() {
           ? err.message
           : "Failed to generate answer. Please try again.";
 
+      toast.error(errorMessage);
       addMessage(convId, {
         role: "assistant",
         content: `⚠️ ${errorMessage}`,
