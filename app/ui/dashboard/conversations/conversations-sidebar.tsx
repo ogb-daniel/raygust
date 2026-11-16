@@ -122,7 +122,7 @@ export default function ConversationsSidebar() {
 
   if (!mounted) {
     return (
-      <div className="w-full lg:w-72 shrink-0 rounded-2xl border border-zinc-200/80 bg-white p-4 h-[600px] flex flex-col gap-3">
+      <div className="w-full lg:w-72 shrink-0 rounded-3xl border border-zinc-200/80 bg-white p-4 h-[650px] flex flex-col gap-3">
         <div className="h-6 w-24 bg-zinc-100 rounded-lg animate-pulse" />
         <div className="h-8 w-full bg-zinc-100 rounded-xl animate-pulse mt-1" />
         <div className="space-y-2 mt-4">
@@ -138,7 +138,7 @@ export default function ConversationsSidebar() {
   }
 
   return (
-    <div className="w-full lg:w-72 shrink-0 flex flex-col rounded-2xl border border-zinc-200/80 bg-white shadow-xs overflow-hidden h-[640px]">
+    <div className="w-full lg:w-72 shrink-0 flex flex-col rounded-3xl border border-zinc-200/80 bg-white shadow-xs overflow-hidden h-[650px]">
       {/* Top Header */}
       <div className="p-4 border-b border-zinc-100 space-y-3">
         <div className="flex items-center justify-between">
@@ -190,7 +190,7 @@ export default function ConversationsSidebar() {
               No conversations yet
             </p>
             <p className="text-[11px] text-zinc-400 mt-0.5 mb-3">
-              Start your first chat session to test document queries.
+              Start your first chat to ask questions about your files.
             </p>
             <Button
               variant="outline"
