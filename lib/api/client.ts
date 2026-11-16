@@ -1,4 +1,4 @@
-import type { components } from "@/lib/api-types";
+import type { components, operations } from "@/lib/api-types";
 import { getTokenCookie } from "@/lib/auth/cookies";
 
 export type UserResponse = components["schemas"]["UserResponse"];
@@ -12,13 +12,12 @@ export type DocumentStatus = components["schemas"]["DocumentStatus"];
 export type ChatRequest = components["schemas"]["ChatRequest"];
 export type ChatEndpointResponse =
   components["schemas"]["ChatEndpointResponse"];
-export interface ConversationItem {
-  id: string;
-  title?: string;
-  created_at: string;
-  updated_at?: string;
-  message_count?: number;
-}
+export type APIKeyCreateRequest = components["schemas"]["APIKeyCreateRequest"];
+export type APIKeyResponse = components["schemas"]["APIKeyResponse"];
+export type ConversationListResponse =
+  operations["list_conversations_api_v1_conversations__get"]["responses"][200]["content"]["application/json"];
+export type ConversationDetailResponse =
+  operations["get_conversation_api_v1_conversations__conversation_id__get"]["responses"][200]["content"]["application/json"];
 export type ValidationError = components["schemas"]["ValidationError"];
 export type HTTPValidationError = components["schemas"]["HTTPValidationError"];
 
@@ -60,10 +59,10 @@ export async function apiFetch<T>(
   });
 
   if (!response.ok) {
-    let detail: string | ValidationError[];
+    let detail: string | ValidationError[] = "An error occurred";
     try {
-      const body = await response.json();
-      detail = body.detail ?? response.statusText;
+      const errorData = await response.json();
+      detail = errorData.detail ?? errorData.message ?? JSON.stringify(errorData);
     } catch {
       detail = response.statusText;
     }
@@ -71,8 +70,8 @@ export async function apiFetch<T>(
   }
 
   if (response.status === 204) {
-    return {} as T;
+    return undefined as unknown as T;
   }
 
-  return response.json() as Promise<T>;
+  return response.json();
 }
