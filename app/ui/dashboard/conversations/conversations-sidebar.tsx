@@ -357,8 +357,8 @@ export default function ConversationsSidebar({
           <Modal.Backdrop>
             <Modal.Container size="sm">
               <Modal.Dialog className="rounded-3xl border border-zinc-200/80 bg-white p-6 shadow-2xl">
-                <Modal.Header className="flex items-center justify-between pb-3 border-b border-zinc-100">
-                  <Modal.Heading className="text-base font-semibold text-zinc-900">
+                <Modal.Header className="flex flex-row items-center justify-between w-full text-left pb-3 border-b border-zinc-100 pr-8">
+                  <Modal.Heading className="text-base font-semibold text-zinc-900 text-left">
                     Rename Conversation
                   </Modal.Heading>
                   <Modal.CloseTrigger />
@@ -413,10 +413,10 @@ export default function ConversationsSidebar({
           <Modal.Backdrop>
             <Modal.Container size="sm">
               <Modal.Dialog className="rounded-3xl border border-zinc-200/80 bg-white p-6 shadow-2xl">
-                <Modal.Header className="flex items-center justify-between pb-3 border-b border-zinc-100">
-                  <div className="flex items-center gap-2 text-rose-600">
-                    <Trash2 className="h-4 w-4" />
-                    <Modal.Heading className="text-base font-semibold text-zinc-900">
+                <Modal.Header className="flex flex-row items-center justify-between w-full text-left pb-3 border-b border-zinc-100 pr-8">
+                  <div className="flex items-center gap-2.5 text-rose-600 text-left">
+                    <Trash2 className="h-4 w-4 shrink-0" />
+                    <Modal.Heading className="text-base font-semibold text-zinc-900 text-left">
                       Delete Conversation
                     </Modal.Heading>
                   </div>
