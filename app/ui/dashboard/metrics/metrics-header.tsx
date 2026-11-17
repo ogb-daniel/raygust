@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useTransition } from "react";
+import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { LineChart, ChevronRight, Calendar } from "lucide-react";
 
 export type MetricTimeRange = "24h" | "7d" | "30d";
@@ -20,12 +21,22 @@ export default function MetricsHeader({
   selectedRange,
   onRangeChange,
 }: MetricsHeaderProps) {
-  const [internalRange, setInternalRange] = useState<MetricTimeRange>("7d");
-  const currentRange = selectedRange ?? internalRange;
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [, startTransition] = useTransition();
+
+  const currentRange: MetricTimeRange =
+    selectedRange ??
+    ((searchParams?.get("period") as MetricTimeRange) || "7d");
 
   const handleSelect = (range: MetricTimeRange) => {
-    setInternalRange(range);
     onRangeChange?.(range);
+    const params = new URLSearchParams(searchParams?.toString() ?? "");
+    params.set("period", range);
+    startTransition(() => {
+      router.push(`${pathname}?${params.toString()}`);
+    });
   };
 
   return (
