@@ -5,6 +5,9 @@ import MetricsSummaryCards from "@/app/ui/dashboard/metrics/metrics-summary-card
 import LLMRequestsChart from "@/app/ui/dashboard/metrics/llm-requests-chart";
 import TokenUsageChart from "@/app/ui/dashboard/metrics/token-usage-chart";
 import LatencyChart from "@/app/ui/dashboard/metrics/latency-chart";
+import CacheRatioChart, {
+  type CacheRatioData,
+} from "@/app/ui/dashboard/metrics/cache-ratio-chart";
 import { getMetricsSummaryAction } from "@/lib/metrics/actions";
 
 interface MetricsPageProps {
@@ -29,6 +32,10 @@ export default async function MetricsPage({ searchParams }: MetricsPageProps) {
     (metricsData as Record<string, unknown>)?.latency ??
     (metricsData as Record<string, unknown>)?.average_latency;
 
+  const cacheRatio =
+    (metricsData as Record<string, unknown>)?.cache_ratio ??
+    (metricsData as Record<string, unknown>)?.cacheRatio;
+
   return (
     <div className="space-y-6">
       {/* Component 1: Metrics Header & Time Range Filter */}
@@ -47,6 +54,13 @@ export default async function MetricsPage({ searchParams }: MetricsPageProps) {
         />
         <LatencyChart
           data={Array.isArray(latency) ? latency : undefined}
+        />
+        <CacheRatioChart
+          data={
+            cacheRatio && typeof cacheRatio === "object"
+              ? (cacheRatio as CacheRatioData)
+              : undefined
+          }
         />
       </div>
     </div>
