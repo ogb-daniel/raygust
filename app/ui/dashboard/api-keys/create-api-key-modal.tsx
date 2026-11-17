@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Modal, Button } from "@heroui/react";
 import {
   Key,
@@ -25,6 +26,7 @@ export default function CreateApiKeyModal({
   onOpenChange,
   onSuccess,
 }: CreateApiKeyModalProps) {
+  const router = useRouter();
   const [name, setName] = useState("");
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,6 +35,9 @@ export default function CreateApiKeyModal({
 
   const handleClose = () => {
     if (!isCreating) {
+      if (createdKey) {
+        router.refresh();
+      }
       setName("");
       setError(null);
       setCreatedKey(null);
@@ -56,6 +61,7 @@ export default function CreateApiKeyModal({
       const response = await createApiKeyAction({ name: trimmed });
       setCreatedKey(response);
       onSuccess?.(response);
+      router.refresh();
     } catch (err: unknown) {
       const msg =
         err instanceof Error

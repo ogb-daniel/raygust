@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { Table, Button, Modal } from "@heroui/react";
 import {
   Key,
@@ -23,6 +24,7 @@ interface ApiKeysTableProps {
 }
 
 export default function ApiKeysTable({ initialApiKeys }: ApiKeysTableProps) {
+  const router = useRouter();
   const [apiKeys, setApiKeys] = useState<APIKeyResponse[]>(initialApiKeys);
   const [searchQuery, setSearchQuery] = useState("");
   const [keyToRevoke, setKeyToRevoke] = useState<APIKeyResponse | null>(null);
@@ -59,6 +61,7 @@ export default function ApiKeysTable({ initialApiKeys }: ApiKeysTableProps) {
       await revokeApiKeyAction(keyToRevoke.id);
       setApiKeys((prev) => prev.filter((k) => k.id !== keyToRevoke.id));
       setKeyToRevoke(null);
+      router.refresh();
     } catch (err: unknown) {
       const msg =
         err instanceof Error
@@ -72,6 +75,7 @@ export default function ApiKeysTable({ initialApiKeys }: ApiKeysTableProps) {
 
   const handleKeyCreated = (newKey: APIKeyResponse) => {
     setApiKeys((prev) => [newKey, ...prev.filter((k) => k.id !== newKey.id)]);
+    router.refresh();
   };
 
   return (
