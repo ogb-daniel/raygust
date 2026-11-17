@@ -4,6 +4,7 @@ import MetricsHeader, {
 import MetricsSummaryCards from "@/app/ui/dashboard/metrics/metrics-summary-cards";
 import LLMRequestsChart from "@/app/ui/dashboard/metrics/llm-requests-chart";
 import TokenUsageChart from "@/app/ui/dashboard/metrics/token-usage-chart";
+import LatencyChart from "@/app/ui/dashboard/metrics/latency-chart";
 import { getMetricsSummaryAction } from "@/lib/metrics/actions";
 
 interface MetricsPageProps {
@@ -24,6 +25,10 @@ export default async function MetricsPage({ searchParams }: MetricsPageProps) {
     (metricsData as Record<string, unknown>)?.token_usage ??
     (metricsData as Record<string, unknown>)?.tokenUsage;
 
+  const latency =
+    (metricsData as Record<string, unknown>)?.latency ??
+    (metricsData as Record<string, unknown>)?.average_latency;
+
   return (
     <div className="space-y-6">
       {/* Component 1: Metrics Header & Time Range Filter */}
@@ -39,6 +44,9 @@ export default async function MetricsPage({ searchParams }: MetricsPageProps) {
         />
         <TokenUsageChart
           data={Array.isArray(tokenUsage) ? tokenUsage : undefined}
+        />
+        <LatencyChart
+          data={Array.isArray(latency) ? latency : undefined}
         />
       </div>
     </div>
