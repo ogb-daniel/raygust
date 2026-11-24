@@ -1,5 +1,6 @@
 import SettingsHeader from "@/app/ui/dashboard/settings/settings-header";
 import GeneralSettingsCard from "@/app/ui/dashboard/settings/general-settings-card";
+import AccountSettingsCard from "@/app/ui/dashboard/settings/account-settings-card";
 
 export default function SettingsPage() {
   return (
@@ -9,6 +10,9 @@ export default function SettingsPage() {
 
       {/* Component 2: Workspace & Model Preferences Card */}
       <GeneralSettingsCard />
+
+      {/* Component 3: Account & Security Card */}
+      <AccountSettingsCard />
     </div>
   );
 }
