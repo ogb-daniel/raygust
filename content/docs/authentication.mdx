@@ -1,0 +1,122 @@
+---
+title: Authentication
+description: Learn how to authenticate API requests with secret API keys and user sessions.
+---
+
+Raygust provides two distinct authentication mechanisms depending on how you interact with the platform:
+
+1. **API Keys (`rg_live_...`)**: Designed for machine-to-machine communication, backend servers, CLI tools, and SDK integrations.
+2. **Session Cookies (JWT)**: Used exclusively by the web dashboard and browser-based client sessions.
+
+---
+
+## API Key Authentication
+
+Every programmatic request to Raygust's ingestion, retrieval, and chat endpoints requires a valid API key passed in the standard HTTP `Authorization` header with the `Bearer` scheme.
+
+```http
+Authorization: Bearer rg_live_your_secret_key_here
+```
+
+### Key Format & Security
+
+- **Format:** Raygust API keys begin with the prefix `rg_live_` followed by high-entropy cryptographic characters (e.g., `rg_live_9a7b8c...`).
+- **Workspace Scope:** Keys have access to the workspace where they were created.
+- **Secret Storage:** Secret keys are only shown once during creation. Never commit API keys to version control; load them via environment variables such as `RAYGUST_API_KEY`.
+
+---
+
+## Code Examples
+
+### cURL
+
+```bash
+curl -X POST https://api.raygust.com/api/v1/chat/completions \
+  -H "Authorization: Bearer rg_live_your_api_key_here" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "message": "Summarize the quarterly financials",
+    "use_rag": true
+  }'
+```
+
+### Python (Native SDK)
+
+```python
+import os
+from raygust import RaygustClient
+
+# Initialize with an explicit key or rely on RAYGUST_API_KEY env var
+client = RaygustClient(api_key=os.environ.get("RAYGUST_API_KEY"))
+
+response = client.chat(
+    message="Summarize the quarterly financials",
+    use_rag=True
+)
+print(response.answer)
+```
+
+### TypeScript / Node.js
+
+```typescript
+import { RaygustClient } from '@raygust/sdk';
+
+const client = new RaygustClient({
+  apiKey: process.env.RAYGUST_API_KEY!,
+});
+
+const response = await client.chat({
+  message: 'Summarize the quarterly financials',
+  useRag: true,
+});
+
+console.log(response.answer);
+```
+
+---
+
+## Managing API Keys
+
+You can create, inspect, and revoke API keys from the [Dashboard API Keys](/dashboard/api-keys) interface:
+
+1. **Creating a Key:** Click **Create Key**, provide a memorable label (e.g., `Production Backend` or `Staging Worker`), and copy the displayed secret token.
+2. **Revoking a Key:** Click the trash icon next to any active key to open the revocation confirmation. Revocation is instantaneous across all edge nodes.
+
+<Callout type="warn">
+  Revoking an API key immediately invalidates all active connections and client requests using that credential.
+</Callout>
+
+---
+
+## Authentication Errors
+
+When an API request fails authentication, the server returns an appropriate HTTP status code with a JSON payload explaining the failure reason:
+
+| Status Code | Error Message | Description |
+| :--- | :--- | :--- |
+| `401 Unauthorized` | `Missing or malformed Authorization header` | The request omitted the `Authorization` header or did not use `Bearer <token>`. |
+| `401 Unauthorized` | `Invalid or revoked API key` | The provided key has been revoked, deleted, or does not exist. |
+| `403 Forbidden` | `Insufficient workspace permissions` | The key does not have permission to access the requested resource. |
+
+### Example Error Response
+
+```json
+{
+  "error": {
+    "code": "invalid_api_key",
+    "message": "The provided API key 'rg_live_...' is invalid or has been revoked.",
+    "status": 401
+  }
+}
+```
+
+---
+
+## User & Dashboard Authentication
+
+When using the web interface, Raygust utilizes HTTP-only, secure, `SameSite=Lax` JWT session cookies:
+
+- **Login:** `POST /api/v1/auth/login` with `email` and `password`.
+- **Signup:** `POST /api/v1/auth/signup` to register a new user workspace.
+- **Session Lifespan:** Sessions remain valid for 7 days with sliding expiration on active use.
+- **Security:** Session cookies are never accessible via client-side JavaScript (`document.cookie`), protecting against Cross-Site Scripting (XSS) credential theft.
