@@ -9,56 +9,64 @@ import { toast } from "sonner";
 export default function AccountSettingsCard() {
   const user = useAuthStore((state) => state.user);
 
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [isUpdating, setIsUpdating] = useState(false);
+  const initialName = user?.email
+    ? user.email
+        .split("@")[0]
+        .replace(/[\._-]/g, " ")
+        .replace(/\b\w/g, (c) => c.toUpperCase())
+    : "";
 
-  const handlePasswordUpdate = async (e: React.FormEvent) => {
+  const [displayName, setDisplayName] = useState(initialName);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (!currentPassword) {
-      toast.error("Please enter your current password.");
-      return;
-    }
-    if (newPassword.length < 8) {
-      toast.error("New password must be at least 8 characters.");
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      toast.error("New passwords do not match.");
-      return;
-    }
-
-    setIsUpdating(true);
+    setIsSaving(true);
     try {
-      // Simulate password update
-      await new Promise((resolve) => setTimeout(resolve, 600));
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
+      await new Promise((resolve) => setTimeout(resolve, 500));
     } catch (err: unknown) {
       const msg =
-        err instanceof Error ? err.message : "Failed to update password.";
+        err instanceof Error ? err.message : "Failed to update profile.";
       toast.error(msg);
     } finally {
-      setIsUpdating(false);
+      setIsSaving(false);
     }
   };
 
   return (
-    <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs space-y-6">
+    <form
+      onSubmit={handleSave}
+      className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs space-y-6"
+    >
       {/* Section Header */}
       <div className="border-b border-zinc-100 pb-4">
         <h2 className="text-base font-semibold text-zinc-900">
-          Account & Security
+          Account Profile
         </h2>
         <p className="text-xs text-zinc-500 mt-0.5">
-          Manage your account email address and update your password.
+          Personal profile information and account details.
         </p>
       </div>
 
-      <div className="space-y-6 text-xs">
+      <div className="space-y-4 text-xs">
+        {/* Display Name */}
+        <div className="space-y-1.5">
+          <label
+            htmlFor="display-name"
+            className="block text-xs font-semibold text-zinc-800"
+          >
+            Display Name
+          </label>
+          <input
+            id="display-name"
+            type="text"
+            value={displayName}
+            onChange={(e) => setDisplayName(e.target.value)}
+            placeholder="Your name"
+            className="w-full max-w-md rounded-xl border border-zinc-200 bg-zinc-50/50 px-3 py-2 text-xs text-zinc-900 focus:border-zinc-400 focus:bg-white focus:outline-hidden transition-all shadow-2xs"
+          />
+        </div>
+
         {/* Email Address */}
         <div className="space-y-1.5">
           <label
@@ -79,88 +87,35 @@ export default function AccountSettingsCard() {
           </p>
         </div>
 
-        {/* Change Password Sub-form */}
-        <form onSubmit={handlePasswordUpdate} className="space-y-4 pt-2 border-t border-zinc-100">
-          <div>
-            <h3 className="text-xs font-semibold text-zinc-800">
-              Change Password
-            </h3>
-            <p className="text-[11px] text-zinc-400 mt-0.5">
-              Ensure your account uses a secure password of at least 8 characters.
-            </p>
+        {/* User ID / Role */}
+        <div className="space-y-1.5">
+          <span className="block text-xs font-semibold text-zinc-800">
+            Account Role
+          </span>
+          <div className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/70 bg-zinc-50 px-2.5 py-1 text-xs text-zinc-700 font-medium">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <span>Workspace Owner</span>
           </div>
-
-          <div className="space-y-3 max-w-md">
-            <div className="space-y-1.5">
-              <label
-                htmlFor="current-password"
-                className="block text-xs font-medium text-zinc-700"
-              >
-                Current Password
-              </label>
-              <input
-                id="current-password"
-                type="password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 px-3 py-2 text-xs text-zinc-900 focus:border-zinc-400 focus:bg-white focus:outline-hidden transition-all shadow-2xs"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor="new-password"
-                className="block text-xs font-medium text-zinc-700"
-              >
-                New Password
-              </label>
-              <input
-                id="new-password"
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="At least 8 characters"
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 px-3 py-2 text-xs text-zinc-900 focus:border-zinc-400 focus:bg-white focus:outline-hidden transition-all shadow-2xs"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor="confirm-password"
-                className="block text-xs font-medium text-zinc-700"
-              >
-                Confirm New Password
-              </label>
-              <input
-                id="confirm-password"
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Repeat new password"
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 px-3 py-2 text-xs text-zinc-900 focus:border-zinc-400 focus:bg-white focus:outline-hidden transition-all shadow-2xs"
-              />
-            </div>
-          </div>
-
-          <div className="pt-2">
-            <Button
-              type="submit"
-              isDisabled={isUpdating || !currentPassword || !newPassword}
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-5 py-2 text-xs font-semibold text-white hover:bg-zinc-800 transition-all shadow-xs disabled:opacity-40"
-            >
-              {isUpdating ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  <span>Updating...</span>
-                </>
-              ) : (
-                <span>Update Password</span>
-              )}
-            </Button>
-          </div>
-        </form>
+        </div>
       </div>
-    </div>
+
+      {/* Save Button */}
+      <div className="border-t border-zinc-100 pt-4 flex justify-end">
+        <Button
+          type="submit"
+          isDisabled={isSaving}
+          className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-5 py-2 text-xs font-semibold text-white hover:bg-zinc-800 transition-all shadow-xs disabled:opacity-40"
+        >
+          {isSaving ? (
+            <>
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <span>Saving...</span>
+            </>
+          ) : (
+            <span>Save Profile</span>
+          )}
+        </Button>
+      </div>
+    </form>
   );
 }

@@ -44,7 +44,7 @@ export default function SettingsHeader({
         </div>
 
         {/* Section Tabs */}
-        <div className="inline-flex items-center gap-1 self-start sm:self-auto rounded-xl border border-zinc-200/80 bg-zinc-100/70 p-1 text-xs shadow-2xs">
+        <div className="inline-flex items-center gap-1 self-start sm:self-auto rounded-xl border border-zinc-200/80 bg-zinc-100/70 p-1 text-xs shadow-2xs select-none">
           {TABS.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
@@ -52,7 +52,7 @@ export default function SettingsHeader({
                 key={tab.id}
                 type="button"
                 onClick={() => onTabChange?.(tab.id)}
-                className={`cursor-pointer rounded-lg px-3 py-1.5 font-medium transition-all ${
+                className={`cursor-pointer rounded-lg px-3.5 py-1.5 font-medium transition-all ${
                   isActive
                     ? "bg-white text-zinc-900 shadow-2xs font-semibold"
                     : "text-zinc-500 hover:text-zinc-800 hover:bg-zinc-200/50"

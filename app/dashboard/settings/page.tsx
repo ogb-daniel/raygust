@@ -1,18 +1,13 @@
-import SettingsHeader from "@/app/ui/dashboard/settings/settings-header";
-import GeneralSettingsCard from "@/app/ui/dashboard/settings/general-settings-card";
-import AccountSettingsCard from "@/app/ui/dashboard/settings/account-settings-card";
+import SettingsView from "@/app/ui/dashboard/settings/settings-view";
+import type { SettingsTab } from "@/app/ui/dashboard/settings/settings-header";
 
-export default function SettingsPage() {
-  return (
-    <div className="space-y-6">
-      {/* Component 1: Settings Header & Tab Navigation */}
-      <SettingsHeader />
+interface SettingsPageProps {
+  searchParams?: Promise<{ tab?: string }>;
+}
 
-      {/* Component 2: Workspace & Model Preferences Card */}
-      <GeneralSettingsCard />
+export default async function SettingsPage({ searchParams }: SettingsPageProps) {
+  const params = await searchParams;
+  const initialTab = (params?.tab as SettingsTab) || "general";
 
-      {/* Component 3: Account & Security Card */}
-      <AccountSettingsCard />
-    </div>
-  );
+  return <SettingsView initialTab={initialTab} />;
 }
