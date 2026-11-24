@@ -93,3 +93,38 @@ html > body[data-scroll-locked] {
     display: none; /* Chrome, Safari and Opera */
   }
 }
+
+/* Fumadocs Code Card Neutral Reset */
+figure[data-rehype-pretty-code-figure],
+figure.shiki,
+.nd-codeblock {
+  background-color: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+.dark figure[data-rehype-pretty-code-figure],
+.dark figure.shiki,
+.dark .nd-codeblock {
+  background-color: #09090b !important;
+  border-color: #27272a !important;
+}
+
+figure[data-rehype-pretty-code-figure] pre,
+figure.shiki pre,
+.nd-codeblock pre {
+  background-color: transparent !important;
+  border: none !important;
+}
+
+:not(pre) > code {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+  border: 1px solid #e2e8f0 !important;
+}
+
+.dark :not(pre) > code {
+  background-color: #18181b !important;
+  color: #f4f4f5 !important;
+  border: 1px solid #27272a !important;
+}
+

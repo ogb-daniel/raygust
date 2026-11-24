@@ -2,41 +2,48 @@
   .dark,
   [data-theme="dark"] {
     /* Base */
-    --background: oklch(0.18 0.02 170);
-    --foreground: oklch(0.92 0.01 160);
+    --background: #09090b;
+    --foreground: #f4f4f5;
 
-    /* Surfaces */
-    --surface: oklch(0.22 0.025 170);
+    /* Surfaces - clean neutral dark */
+    --surface: #18181b;
     --surface-foreground: var(--foreground);
 
-    --surface-secondary: oklch(0.26 0.025 170);
+    --surface-secondary: #27272a;
     --surface-secondary-foreground: var(--foreground);
 
     /* Brand */
     --accent: oklch(0.55 0.11 175);
-    --accent-foreground: oklch(0.96 0 0);
+    --accent-foreground: #ffffff;
 
     /* Muted */
-    --muted: oklch(0.68 0.02 170);
+    --muted: #a1a1aa;
 
-    /* Borders */
-    --border: oklch(0.34 0.02 170);
-    --separator: oklch(0.3 0.02 170);
+    /* Borders - clean neutral dark */
+    --border: #27272a;
+    --separator: #18181b;
 
     /* Fields */
-    --field-background: oklch(0.24 0.02 170);
+    --field-background: #121214;
     --field-foreground: var(--foreground);
     --field-placeholder: var(--muted);
 
     /* States */
-    --success: oklch(0.75 0.13 160);
-    --warning: oklch(0.85 0.13 85);
-    --danger: oklch(0.72 0.18 25);
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
 
     /* Focus */
-    --focus: var(--accent);
+    --focus: #ffffff;
 
     /* Links */
-    --link: var(--accent);
+    --link: #ffffff;
+
+    /* Fumadocs overrides - clean neutral */
+    --color-fd-card: #09090b;
+    --color-fd-border: #27272a;
+    --color-fd-muted: #18181b;
+    --color-fd-secondary: #18181b;
+    --color-fd-accent: #27272a;
   }
 }

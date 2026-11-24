@@ -31,10 +31,10 @@
   }
 
   code {
-    @apply bg-surface rounded-md px-1.5 py-0.5;
+    @apply rounded-md px-1.5 py-0.5;
   }
 
   pre {
-    @apply bg-surface border border-border rounded-2xl;
+    @apply rounded-2xl;
   }
 }

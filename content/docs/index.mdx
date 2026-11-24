@@ -1,13 +1,82 @@
 ---
-title: Hello World
-description: Your first document
+title: Getting Started
+description: Turn your documents into an intelligent RAG API in under 5 minutes.
 ---
 
-Welcome to the docs! You can start writing documents in `/content/docs`.
+Raygust is a high-performance, developer-first Retrieval-Augmented Generation (RAG) platform. It allows you to upload unstructured files (PDF, Markdown, plain text), automatically chunks and embeds them into vector space, and exposes a unified query API backed by an intelligent multi-LLM router.
 
-## What is Next?
+## Core Capabilities
+
+- **Automatic Ingestion Pipeline:** Parse, chunk, and embed documents into vector storage with zero pipeline maintenance.
+- **Multi-LLM Router:** Automatic fallback routing between OpenAI (GPT-4o) and Anthropic (Claude 3.5 Sonnet) ensures 99.9% uptime.
+- **Hybrid Semantic Retrieval:** Fast vector search powered by Qdrant with precise context filtering.
+- **Developer SDKs:** Native Python and TypeScript client libraries for seamless 3-line integrations.
+
+---
+
+## Quickstart in 3 Steps
+
+### 1. Obtain an API Key
+
+Navigate to the [Dashboard API Keys](/dashboard/api-keys) section and create a new secret key (`rg_live_...`). Store this key securely in your application's environment:
+
+```bash
+export RAYGUST_API_KEY="rg_live_your_api_key_here"
+```
+
+### 2. Upload Your First Document
+
+Upload documents directly through the [Documents Dashboard](/dashboard/documents) or programmatically via the REST API:
+
+```bash
+curl -X POST https://api.raygust.com/api/v1/documents/upload \
+  -H "Authorization: Bearer $RAYGUST_API_KEY" \
+  -F "file=@company_handbook.pdf"
+```
+
+Once uploaded, Raygust parses the text, calculates chunk splits, computes vector embeddings, and marks the document as `indexed`.
+
+### 3. Query Grounded in Your Data
+
+Query your indexed documents through the interactive [Chat Playground](/dashboard/conversations) or with the Python SDK:
+
+```python
+from raygust import RaygustClient
+
+client = RaygustClient(api_key="rg_live_your_api_key_here")
+
+response = client.chat(
+    message="What is our company remote work policy?",
+    use_rag=True
+)
+
+print(response.answer)
+print(f"Model used: {response.model_used}")
+```
+
+---
+
+## Explore Documentation
 
 <Cards>
-  <Card title="Learn more about Next.js" href="https://nextjs.org/docs" />
-  <Card title="Learn more about Fumadocs" href="https://fumadocs.dev" />
+  <Card
+    title="Authentication"
+    description="Learn how to authenticate with JWT tokens and programmatic API keys."
+    href="/docs/authentication"
+  />
+  <Card
+    title="Document Ingestion"
+    description="Supported formats, chunking thresholds, and status lifecycles."
+    href="/docs/documents"
+  />
+  <Card
+    title="Chat & RAG API"
+    description="Conversation threads, context injection, and model routing."
+    href="/docs/chat"
+  />
+  <Card
+    title="Developer SDKs"
+    description="Native Python and TypeScript client packages."
+    href="/docs/sdk/python"
+  />
 </Cards>
