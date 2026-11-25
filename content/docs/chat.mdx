@@ -1,0 +1,162 @@
+---
+title: Chat & RAG API
+description: Query your knowledge base using semantic retrieval, conversation threads, and multi-LLM routing.
+---
+
+The Chat API is the central interface for interacting with your vectorized knowledge base. Raygust combines hybrid semantic retrieval with an intelligent multi-LLM router, delivering accurate, hallucination-resistant responses grounded in your actual files.
+
+---
+
+## Architectural Overview
+
+<RagFlowDiagram />
+
+1. **User Query:** An incoming prompt is submitted via API or Playground.
+2. **Semantic Search (`use_rag=true`):** Raygust embeds the query and searches Qdrant for the most relevant document chunks in your workspace.
+3. **Context Augmentation:** Relevant text chunks are structured and injected into the prompt context.
+4. **Model Router:** The request is routed to the optimal LLM provider (OpenAI GPT-4o or Anthropic Claude 3.5 Sonnet) with zero-downtime fallback.
+5. **Grounded Response:** The client receives the generated response along with execution metadata (`model_used`, `context_injected`, `conversation_id`).
+
+---
+
+## Endpoint Specification
+
+### `POST /api/v1/chat/`
+
+Sends a query to the chat engine. If `conversation_id` is omitted, Raygust automatically creates a new conversation thread.
+
+#### Request Headers
+
+| Header | Type | Description |
+| :--- | :--- | :--- |
+| `Authorization` | `string` | `Bearer rg_live_...` secret API key. |
+| `Content-Type` | `string` | Must be `application/json`. |
+
+#### Request Body Schema
+
+```typescript
+interface ChatRequest {
+  query: string;               // The prompt or question to ask (required)
+  use_rag?: boolean;           // Whether to retrieve document context (default: true)
+  conversation_id?: string;    // UUID of an existing conversation thread (optional)
+}
+```
+
+#### Response Body Schema (`200 OK`)
+
+```typescript
+interface ChatEndpointResponse {
+  answer: string;              // The LLM-generated answer
+  model_used: string;          // Model identifier (e.g., 'gpt-4o', 'claude-3-5-sonnet')
+  context_injected: boolean;   // True if document chunks were retrieved & injected
+  conversation_id: string;     // UUID for continuing this conversation thread
+}
+```
+
+---
+
+## Code Examples
+
+### cURL
+
+```bash
+# 1. Start a new RAG conversation
+curl -X POST https://api.raygust.com/api/v1/chat/ \
+  -H "Authorization: Bearer rg_live_your_api_key_here" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": "What are our health insurance coverage options?",
+    "use_rag": true
+  }'
+```
+
+#### Example Response
+
+```json
+{
+  "answer": "Under our health insurance policy, full-time employees can choose between the Standard PPO and High-Deductible Health Plan (HDHP) with HSA contributions...",
+  "model_used": "gpt-4o",
+  "context_injected": true,
+  "conversation_id": "c7a8b234-9128-4e89-a1d2-039c9f1820b1"
+}
+```
+
+---
+
+### Python SDK
+
+```python
+import os
+from raygust import RaygustClient
+
+client = RaygustClient(api_key=os.environ.get("RAYGUST_API_KEY"))
+
+# Start a conversation
+res = client.chat(
+    message="What are our health insurance coverage options?",
+    use_rag=True
+)
+
+print(f"Answer: {res.answer}")
+print(f"Model used: {res.model_used}")
+print(f"Context injected: {res.context_injected}")
+
+# Follow-up query in the same thread
+follow_up = client.chat(
+    message="Does that include dental and vision?",
+    conversation_id=res.conversation_id,
+    use_rag=True
+)
+print(f"Follow-up: {follow_up.answer}")
+```
+
+---
+
+### TypeScript SDK
+
+```typescript
+import { RaygustClient } from '@raygust/sdk';
+
+const client = new RaygustClient({
+  apiKey: process.env.RAYGUST_API_KEY!,
+});
+
+// Initial query
+const response = await client.chat({
+  message: 'What are our health insurance coverage options?',
+  useRag: true,
+});
+
+console.log(`Answer (${response.modelUsed}):\n${response.answer}`);
+
+// Continuing the thread
+const followUp = await client.chat({
+  message: 'Does that include dental and vision?',
+  conversationId: response.conversationId,
+  useRag: true,
+});
+
+console.log(`Follow-up:\n${followUp.answer}`);
+```
+
+---
+
+## Conversation Threads Management
+
+Raygust automatically records queries and responses inside conversation threads. You can inspect or manage conversation history programmatically:
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/v1/conversations/` | List all conversation threads in your workspace. |
+| `GET` | `/api/v1/conversations/{id}` | Retrieve full message history with provenance and timestamps. |
+| `DELETE` | `/api/v1/conversations/{id}` | Permanently delete a conversation thread and its messages. |
+
+---
+
+## Intelligent Multi-LLM Routing
+
+Raygust's architecture includes an intelligent model router designed for enterprise reliability:
+
+- **Primary Provider:** Requests are directed to the workspace's configured primary provider (e.g., OpenAI GPT-4o).
+- **Automatic Failover:** If the primary provider experiences elevated latency, rate limits (HTTP 429), or service degradation, the router seamlessly falls back to Anthropic (Claude 3.5 Sonnet).
+- **Transparency:** The `model_used` response property always discloses which model generated the completion.
