@@ -1,0 +1,132 @@
+---
+title: Rate Limits
+description: Understand Raygust's request quotas, sliding-window rate limits, and HTTP headers.
+---
+
+To protect the platform against abuse and guarantee reliable, low-latency performance across all workspaces, Raygust enforces sliding-window rate limits on all API endpoints.
+
+---
+
+## Plan Tiers & Limits
+
+Rate limits are applied at the **workspace level** across all active API keys:
+
+| Plan | Queries / Month | Requests / Min (RPM) | Concurrent Ingestions | Max File Size |
+| :--- | :--- | :--- | :--- | :--- |
+| **Free** | 100 | 20 RPM | 1 document | 10 MB |
+| **Pro** | 10,000 | 120 RPM | 5 documents | 10 MB |
+| **Team Starter** | 500 / user | 60 RPM | 3 documents | 10 MB |
+| **Team Pro** | 25,000 / user | 300 RPM | 10 documents | 10 MB |
+| **Enterprise** | Custom / Unlimited | 1,000+ RPM | Dedicated queue | Custom |
+
+<Callout type="info">
+  Read operations (e.g., listing documents or checking status) count towards request limits, but do not decrement your monthly LLM query allocation. Only `POST /api/v1/chat/` decrements monthly query quotas.
+</Callout>
+
+---
+
+## Rate Limit Headers
+
+Every HTTP response from Raygust includes standard RFC-compliant rate limit headers:
+
+| Header | Description |
+| :--- | :--- |
+| `X-RateLimit-Limit` | The maximum number of requests allowed within the current 60-second window. |
+| `X-RateLimit-Remaining` | The number of remaining requests you can make in the current window. |
+| `X-RateLimit-Reset` | Unix epoch timestamp indicating when the current sliding window expires. |
+| `Retry-After` | Sent only when rate-limited (`429`). The number of seconds to wait before retrying. |
+
+### Inspecting Headers with cURL
+
+```bash
+curl -i -X POST https://api.raygust.com/api/v1/chat/ \
+  -H "Authorization: Bearer rg_live_your_api_key_here" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "Hello", "use_rag": false}'
+```
+
+#### Response Headers Example
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+X-RateLimit-Limit: 120
+X-RateLimit-Remaining: 114
+X-RateLimit-Reset: 1732555980
+```
+
+---
+
+## Handling `429 Too Many Requests`
+
+When your workspace exceeds its rate limit or monthly quota, Raygust responds with HTTP status code `429`:
+
+```json
+{
+  "error": {
+    "code": "rate_limit_exceeded",
+    "message": "Rate limit exceeded. Please wait 12 seconds before retrying.",
+    "status": 429,
+    "retry_after": 12
+  }
+}
+```
+
+---
+
+## Handling Strategies & SDK Retry Logic
+
+### Native SDK Automatic Retries
+
+Both the **Python** and **TypeScript** SDKs come preconfigured with automatic retry logic using **Exponential Backoff with Full Jitter**. When a `429` or transient `503` occurs, the SDK honors the `Retry-After` header automatically:
+
+```python
+from raygust import RaygustClient
+
+# Configurable retry parameters
+client = RaygustClient(
+    api_key="rg_live_your_api_key_here",
+    max_retries=3,          # Number of retry attempts (default: 3)
+    timeout=30.0            # Request timeout in seconds
+)
+```
+
+```typescript
+import { RaygustClient } from '@raygust/sdk';
+
+const client = new RaygustClient({
+  apiKey: process.env.RAYGUST_API_KEY!,
+  maxRetries: 3,            // Number of automatic retries on 429
+  timeoutMs: 30000,
+});
+```
+
+---
+
+### Custom Backoff Implementation (cURL / Fetch)
+
+If you are calling the raw REST API directly without an SDK, implement exponential backoff with jitter:
+
+```typescript
+async function fetchWithRetry(url: string, options: RequestInit, retries = 3): Promise<Response> {
+  for (let attempt = 0; attempt < retries; attempt++) {
+    const res = await fetch(url, options);
+
+    if (res.status !== 429) {
+      return res;
+    }
+
+    const retryAfter = Number(res.headers.get('Retry-After')) || Math.pow(2, attempt);
+    const jitter = Math.random() * 0.5;
+    await new Promise((resolve) => setTimeout(resolve, (retryAfter + jitter) * 1000));
+  }
+
+  throw new Error('Exceeded maximum retry attempts due to rate limiting.');
+}
+```
+
+---
+
+## Monitoring Usage
+
+You can monitor your real-time request volume, token usage, latency percentiles, and cache hit ratios directly in the [Dashboard Metrics](/dashboard/metrics) page.
