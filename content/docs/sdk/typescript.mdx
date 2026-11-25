@@ -1,0 +1,241 @@
+---
+title: TypeScript SDK
+description: Official TypeScript and JavaScript client library for Node.js, Next.js, and modern runtimes.
+---
+
+The `@raygust/sdk` package provides a fully typed, modern TypeScript client for Raygust. It supports Node.js, Next.js (Server Components and Server Actions), Bun, Deno, and Edge runtimes with zero external runtime dependencies.
+
+---
+
+## Installation
+
+Install using your preferred package manager:
+
+```bash
+# npm
+npm install @raygust/sdk
+
+# pnpm
+pnpm add @raygust/sdk
+
+# yarn
+yarn add @raygust/sdk
+
+# bun
+bun add @raygust/sdk
+```
+
+---
+
+## Quickstart
+
+```typescript
+import { RaygustClient } from '@raygust/sdk';
+
+// Initialize client (defaults to process.env.RAYGUST_API_KEY)
+const client = new RaygustClient({
+  apiKey: process.env.RAYGUST_API_KEY!,
+});
+
+// 1. Upload a document
+const doc = await client.documents.upload({
+  file: './handbook.pdf',
+  filename: 'handbook.pdf',
+});
+console.log(`Uploaded document: ${doc.id} (${doc.status})`);
+
+// Wait for background vectorization
+const indexedDoc = await client.documents.waitForIndexing(doc.id, {
+  timeoutMs: 60000,
+});
+console.log(`Indexed into ${indexedDoc.chunkCount} vector chunks.`);
+
+// 2. Query grounded in your documents
+const response = await client.chat({
+  message: 'What is our remote work expense policy?',
+  useRag: true,
+});
+
+console.log(`Answer:\n${response.answer}`);
+console.log(`Model: ${response.modelUsed}`);
+console.log(`Context injected: ${response.contextInjected}`);
+```
+
+---
+
+## Client Options
+
+```typescript
+import { RaygustClient } from '@raygust/sdk';
+
+const client = new RaygustClient({
+  apiKey: 'rg_live_your_api_key_here', // Optional if RAYGUST_API_KEY is defined
+  baseUrl: 'https://api.raygust.com',     // Optional custom base URL
+  timeoutMs: 30000,                       // Request timeout (default: 30,000ms)
+  maxRetries: 3,                          // Automatic retries on 429/503 (default: 3)
+});
+```
+
+---
+
+## Document Management
+
+### Uploading Files
+
+The SDK accepts file paths (Node.js), standard `File` or `Blob` objects (browser / Edge / Next.js), and readable streams:
+
+```typescript
+import * as fs from 'fs';
+
+// Node.js Stream
+const stream = fs.createReadStream('./financials.pdf');
+const doc = await client.documents.upload({
+  file: stream,
+  filename: 'financials.pdf',
+  contentType: 'application/pdf',
+});
+
+// Web standard Blob / File (Next.js FormData / Edge)
+const file = formData.get('file') as File;
+const webDoc = await client.documents.upload({
+  file,
+  filename: file.name,
+});
+```
+
+### Waiting for Vectorization
+
+```typescript
+const result = await client.documents.waitForIndexing(doc.id, {
+  timeoutMs: 120000,       // Max time to wait (2 minutes)
+  pollIntervalMs: 2000,    // Time between status checks
+});
+
+if (result.status === 'indexed') {
+  console.log(`Document ready with ${result.chunkCount} chunks.`);
+} else {
+  console.error(`Indexing failed: ${result.errorMessage}`);
+}
+```
+
+### Listing & Deleting Documents
+
+```typescript
+// List all workspace documents
+const { documents, total } = await client.documents.list();
+console.log(`Total documents: ${total}`);
+
+for (const d of documents) {
+  console.log(`${d.filename}: ${d.status} (${d.chunkCount} chunks)`);
+}
+
+// Delete document and remove vector chunks from Qdrant
+await client.documents.delete(doc.id);
+```
+
+---
+
+## Chat & RAG Completions
+
+### Single Query
+
+```typescript
+const response = await client.chat({
+  message: 'Summarize the primary deliverables for Q4.',
+  useRag: true,
+});
+
+console.log(response.answer);
+```
+
+### Multi-Turn Threaded Conversations
+
+To maintain chat history across multiple turns, pass the `conversationId` returned from previous responses:
+
+```typescript
+// Turn 1
+const turn1 = await client.chat({
+  message: 'What health insurance providers do we offer?',
+  useRag: true,
+});
+console.log(`Assistant: ${turn1.answer}`);
+
+// Turn 2
+const turn2 = await client.chat({
+  message: 'Which provider covers out-of-state visits?',
+  conversationId: turn1.conversationId,
+  useRag: true,
+});
+console.log(`Assistant: ${turn2.answer}`);
+```
+
+### Response Type Definitions
+
+```typescript
+interface ChatResponse {
+  answer: string;
+  modelUsed: string;          // e.g. 'gpt-4o' or 'claude-3-5-sonnet'
+  contextInjected: boolean;   // true if Qdrant chunks were retrieved
+  conversationId: string;     // UUID for continuing the thread
+}
+```
+
+---
+
+## Next.js Integration
+
+The SDK is built on standard `fetch` and works seamlessly in Next.js Server Components, Server Actions, and API Route Handlers:
+
+```typescript
+// app/actions/chat.ts
+'use server';
+
+import { RaygustClient } from '@raygust/sdk';
+
+const raygust = new RaygustClient({
+  apiKey: process.env.RAYGUST_API_KEY!,
+});
+
+export async function askKnowledgeBase(query: string, conversationId?: string) {
+  const response = await raygust.chat({
+    message: query,
+    conversationId,
+    useRag: true,
+  });
+
+  return {
+    answer: response.answer,
+    modelUsed: response.modelUsed,
+    conversationId: response.conversationId,
+  };
+}
+```
+
+---
+
+## Error Handling
+
+The SDK throws typed exceptions for precise error handling:
+
+```typescript
+import {
+  RaygustError,
+  AuthenticationError,
+  RateLimitError,
+  NotFoundError,
+} from '@raygust/sdk';
+
+try {
+  const res = await client.chat({ message: 'Hello', useRag: true });
+} catch (error) {
+  if (error instanceof AuthenticationError) {
+    console.error('Invalid or revoked API key.');
+  } else if (error instanceof RateLimitError) {
+    console.error(`Rate limit exceeded. Retry in ${error.retryAfter}s.`);
+  } else if (error instanceof NotFoundError) {
+    console.error('Document or conversation not found.');
+  } else if (error instanceof RaygustError) {
+    console.error(`API Error [${error.status}]: ${error.message}`);
+  }
+}
+```
