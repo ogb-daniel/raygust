@@ -1,0 +1,145 @@
+---
+title: Document Ingestion
+description: Learn how Raygust parses, chunks, and indexes documents into vector storage.
+---
+
+Raygust features an automated, asynchronous document ingestion pipeline. When you upload a file, Raygust extracts its text, partitions the content into semantically coherent chunks, calculates vector embeddings, and registers them in high-speed vector storage for immediate hybrid retrieval.
+
+---
+
+## Supported Formats & Constraints
+
+Raygust supports the following file types for vector indexing:
+
+| Format | Extension | Typical Use Cases |
+| :--- | :--- | :--- |
+| **Portable Document Format** | `.pdf` | Whitepapers, manuals, legal contracts, corporate policies. |
+| **Markdown** | `.md`, `.markdown` | Documentation, technical specifications, notes, wikis. |
+| **Plain Text** | `.txt` | Raw logs, transcripts, exported text dumps. |
+
+### Upload Constraints
+
+- **Maximum File Size:** 10 MB per file.
+- **Character Encoding:** UTF-8 is recommended for `.txt` and `.md` files.
+- **Workspace Isolation:** Every uploaded document and its vector embeddings are strictly isolated to your workspace.
+
+---
+
+## Document Lifecycle & Statuses
+
+After uploading, each document transitions through a multi-stage indexing pipeline represented by the `DocumentStatus` enum:
+
+<DocumentLifecycleDiagram />
+
+- **`pending`**: The file has been successfully uploaded and validated, awaiting worker allocation.
+- **`processing`**: Text extraction, semantic chunking, and embedding generation are currently in progress.
+- **`indexed`**: The document has been fully vectorized and stored in Qdrant. It is immediately queryable via RAG chat completions.
+- **`failed`**: An error occurred during text extraction or embedding. The `error_message` field contains diagnostic details.
+
+---
+
+## Uploading Documents
+
+### Via REST API
+
+Upload files directly using `multipart/form-data` with your secret API key:
+
+```bash
+curl -X POST https://api.raygust.com/api/v1/documents/upload \
+  -H "Authorization: Bearer rg_live_your_api_key_here" \
+  -F "file=@company_policy.pdf"
+```
+
+#### Example Response (`200 OK`)
+
+```json
+{
+  "id": "e9b1f7c2-8412-4217-b089-18cb9ef02a11",
+  "filename": "company_policy.pdf",
+  "content_type": "application/pdf",
+  "status": "pending",
+  "chunk_count": 0,
+  "error_message": null,
+  "created_at": "2026-11-25T16:20:00Z"
+}
+```
+
+---
+
+### Via Python SDK
+
+```python
+import os
+from raygust import RaygustClient
+
+client = RaygustClient(api_key=os.environ.get("RAYGUST_API_KEY"))
+
+# Upload and trigger asynchronous indexing
+doc = client.documents.upload(file_path="company_policy.pdf")
+print(f"Document uploaded: {doc.id} (status: {doc.status})")
+
+# Wait until indexing completes
+completed_doc = client.documents.wait_for_indexing(doc.id, timeout=60)
+print(f"Indexed into {completed_doc.chunk_count} vector chunks.")
+```
+
+---
+
+### Via TypeScript SDK
+
+```typescript
+import { RaygustClient } from '@raygust/sdk';
+import * as fs from 'fs';
+
+const client = new RaygustClient({
+  apiKey: process.env.RAYGUST_API_KEY!,
+});
+
+const fileStream = fs.createReadStream('./company_policy.pdf');
+const doc = await client.documents.upload({
+  file: fileStream,
+  filename: 'company_policy.pdf',
+});
+
+console.log(`Document ID: ${doc.id}, status: ${doc.status}`);
+```
+
+---
+
+## Polling & Status Inspection
+
+To monitor the ingestion progress or verify indexing completion, query the document status endpoint:
+
+```bash
+curl -X GET https://api.raygust.com/api/v1/documents/e9b1f7c2-8412-4217-b089-18cb9ef02a11 \
+  -H "Authorization: Bearer rg_live_your_api_key_here"
+```
+
+#### Indexed Response
+
+```json
+{
+  "id": "e9b1f7c2-8412-4217-b089-18cb9ef02a11",
+  "filename": "company_policy.pdf",
+  "content_type": "application/pdf",
+  "status": "indexed",
+  "chunk_count": 42,
+  "error_message": null,
+  "created_at": "2026-11-25T16:20:00Z"
+}
+```
+
+---
+
+## Deleting Documents
+
+Deleting a document permanently removes the document record and purges all corresponding vector chunks from Qdrant:
+
+```bash
+curl -X DELETE https://api.raygust.com/api/v1/documents/e9b1f7c2-8412-4217-b089-18cb9ef02a11 \
+  -H "Authorization: Bearer rg_live_your_api_key_here"
+```
+
+<Callout type="warn">
+  Document deletion is irreversible. Once deleted, future RAG queries will no longer retrieve context from this file.
+</Callout>
