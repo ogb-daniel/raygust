@@ -1,0 +1,226 @@
+---
+title: Python SDK
+description: Official Python client library for Raygust RAG and document vectorization.
+---
+
+The `raygust` Python package provides a typed, ergonomic interface for interacting with the Raygust platform from Python applications, backend services, and AI agents.
+
+---
+
+## Installation
+
+Install the package via `pip`:
+
+```bash
+pip install raygust
+```
+
+Or using modern package managers:
+
+```bash
+# Poetry
+poetry add raygust
+
+# uv
+uv add raygust
+```
+
+---
+
+## Quickstart
+
+```python
+import os
+from raygust import RaygustClient
+
+# Initialize client (uses RAYGUST_API_KEY environment variable by default)
+client = RaygustClient(api_key=os.environ.get("RAYGUST_API_KEY"))
+
+# 1. Upload and index a document
+doc = client.documents.upload(file_path="handbook.pdf")
+print(f"Uploaded: {doc.id} (status: {doc.status})")
+
+# Wait for background vectorization to complete
+indexed_doc = client.documents.wait_for_indexing(doc.id, timeout=60)
+print(f"Indexed into {indexed_doc.chunk_count} vector chunks.")
+
+# 2. Query grounded in your documents
+response = client.chat(
+    message="What is the employee remote work policy?",
+    use_rag=True
+)
+
+print(f"Answer: {response.answer}")
+print(f"Model used: {response.model_used}")
+print(f"Context injected: {response.context_injected}")
+```
+
+---
+
+## Client Configuration
+
+The `RaygustClient` constructor accepts several optional configuration arguments:
+
+```python
+from raygust import RaygustClient
+
+client = RaygustClient(
+    api_key="rg_live_your_api_key_here", # Optional if RAYGUST_API_KEY is set
+    base_url="https://api.raygust.com",     # Optional custom API endpoint
+    timeout=30.0,                         # Request timeout in seconds (default: 30.0)
+    max_retries=3,                        # Automatic retries on 429/503 (default: 3)
+)
+```
+
+---
+
+## Document Management
+
+### Uploading a Document
+
+Upload a file from disk or pass an open file-like binary stream:
+
+```python
+# Upload from file path
+doc = client.documents.upload(file_path="contracts/terms.pdf")
+
+# Upload from bytes/stream
+with open("notes.md", "rb") as f:
+    doc = client.documents.upload(
+        file=f,
+        filename="notes.md",
+        content_type="text/markdown"
+    )
+
+print(f"Document ID: {doc.id}")
+print(f"Current status: {doc.status}") # 'pending' or 'processing'
+```
+
+### Polling Indexing Status
+
+```python
+# Synchronous blocking wait with a timeout
+completed_doc = client.documents.wait_for_indexing(
+    document_id=doc.id,
+    timeout=120,          # Maximum seconds to poll
+    poll_interval=2.0     # Delay between status checks
+)
+
+if completed_doc.status == "indexed":
+    print(f"Ready with {completed_doc.chunk_count} chunks.")
+elif completed_doc.status == "failed":
+    print(f"Indexing failed: {completed_doc.error_message}")
+```
+
+### Listing & Deleting Documents
+
+```python
+# List all workspace documents
+documents = client.documents.list()
+for d in documents:
+    print(f"{d.filename} | Status: {d.status} | Chunks: {d.chunk_count}")
+
+# Delete a document and purge its vectors from Qdrant
+client.documents.delete(document_id=doc.id)
+```
+
+---
+
+## Chat & RAG Completions
+
+### Single Query
+
+```python
+response = client.chat(
+    message="Explain the vacation accrual rules.",
+    use_rag=True
+)
+
+print(response.answer)
+```
+
+### Multi-Turn Conversations
+
+Preserve thread context across follow-up queries by passing the returned `conversation_id`:
+
+```python
+# Turn 1
+r1 = client.chat(
+    message="What are our health plan tiers?",
+    use_rag=True
+)
+print(f"Assistant: {r1.answer}")
+
+# Turn 2: Follow-up using the same conversation thread
+r2 = client.chat(
+    message="Which one has a lower annual deductible?",
+    conversation_id=r1.conversation_id,
+    use_rag=True
+)
+print(f"Assistant: {r2.answer}")
+```
+
+### Response Properties
+
+The `ChatResponse` object contains the following fields:
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `answer` | `str` | The generated response text. |
+| `model_used` | `str` | The model that served the query (`gpt-4o`, `claude-3-5-sonnet`). |
+| `context_injected` | `bool` | Whether vector chunks were injected into the prompt. |
+| `conversation_id` | `str` | The UUID of the conversation thread. |
+
+---
+
+## Asynchronous Client (`AsyncRaygustClient`)
+
+For asynchronous environments like FastAPI, Starlette, or asyncio workers:
+
+```python
+import asyncio
+from raygust import AsyncRaygustClient
+
+async def main():
+    async with AsyncRaygustClient() as client:
+        # Concurrent document uploads
+        docs = await asyncio.gather(
+            client.documents.upload("doc1.pdf"),
+            client.documents.upload("doc2.pdf")
+        )
+
+        # Chat completion
+        response = await client.chat(
+            message="Compare doc1 and doc2 key findings.",
+            use_rag=True
+        )
+        print(response.answer)
+
+asyncio.run(main())
+```
+
+---
+
+## Error Handling
+
+The SDK provides specific exception classes for clean error handling:
+
+```python
+from raygust import (
+    RaygustError,
+    AuthenticationError,
+    RateLimitError,
+    NotFoundError,
+)
+
+try:
+    response = client.chat(message="Hello", use_rag=True)
+except AuthenticationError:
+    print("Invalid API key. Please check your credentials.")
+except RateLimitError as e:
+    print(f"Rate limit exceeded. Retry after {e.retry_after} seconds.")
+except NotFoundError:
+    print("Requested document or conversation does not exist.")
+except RaygustError as e:
+    print(f"Raygust API error: {e.message} (status: {e.status_code})")
+```
