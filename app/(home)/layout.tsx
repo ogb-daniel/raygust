@@ -1,9 +1,30 @@
 import Navbar from "../ui/navbar";
+import type { Metadata } from "next";
 import { getTokenCookie } from "@/lib/auth/cookies";
-export const metadata = {
-  title: "Raygust",
-  description: "",
+
+export const metadata: Metadata = {
+  title: "Raygust | Developer-First RAG & Document Intelligence",
+  description:
+    "Turn unstructured PDFs, markdown files, and text into intelligent, queryable RAG endpoints with hybrid vector retrieval and zero-downtime multi-LLM routing.",
+  openGraph: {
+    title: "Raygust | Turn Documents into Intelligent RAG APIs",
+    description:
+      "High-performance Retrieval-Augmented Generation platform. Parse, chunk, and embed documents into vector space with hybrid Qdrant search.",
+    url: "https://raygust.com",
+    siteName: "Raygust",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Raygust | Turn Documents into Intelligent RAG APIs",
+    description:
+      "High-performance Retrieval-Augmented Generation platform. Parse, chunk, and embed documents into vector space.",
+  },
+  alternates: {
+    canonical: "/",
+  },
 };
+
 export default async function Layout({ children }: LayoutProps<"/">) {
   const token = await getTokenCookie();
   const isAuthenticated = !!token;

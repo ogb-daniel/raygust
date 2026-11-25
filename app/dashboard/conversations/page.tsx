@@ -1,5 +1,17 @@
+import type { Metadata } from "next";
 import ConversationsSidebar from "@/app/ui/dashboard/conversations/conversations-sidebar";
 import ChatPlayground from "@/app/ui/dashboard/conversations/chat-playground";
+
+export const metadata: Metadata = {
+  title: "Conversations",
+  description:
+    "Interactive RAG chat playground. Query indexed documents, inspect retrieved vector context, and evaluate multi-LLM responses.",
+  openGraph: {
+    title: "Conversations | Raygust Dashboard",
+    description:
+      "Interactive RAG chat playground. Query indexed documents, inspect retrieved vector context, and evaluate multi-LLM responses.",
+  },
+};
 
 interface ConversationsPageProps {
   searchParams?: Promise<{ id?: string }>;

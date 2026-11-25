@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import MetricsHeader, {
   type MetricTimeRange,
 } from "@/app/ui/dashboard/metrics/metrics-header";
@@ -9,6 +10,17 @@ import CacheRatioChart, {
   type CacheRatioData,
 } from "@/app/ui/dashboard/metrics/cache-ratio-chart";
 import { getMetricsSummaryAction } from "@/lib/metrics/actions";
+
+export const metadata: Metadata = {
+  title: "Metrics & Observability",
+  description:
+    "Real-time observability: monitor LLM request volume, input/output token usage, latency percentiles, and vector cache hit ratios.",
+  openGraph: {
+    title: "Metrics & Observability | Raygust Dashboard",
+    description:
+      "Real-time observability: monitor LLM request volume, input/output token usage, latency percentiles, and vector cache hit ratios.",
+  },
+};
 
 interface MetricsPageProps {
   searchParams?: Promise<{ period?: string }>;

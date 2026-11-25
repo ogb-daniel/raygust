@@ -11,6 +11,16 @@ export const metadata: Metadata = {
   },
   description:
     "Manage your documents, RAG conversations, API keys, and platform usage in Raygust.",
+  robots: {
+    index: false,
+    follow: false,
+  },
+  openGraph: {
+    title: "Dashboard | Raygust",
+    description:
+      "Manage your documents, RAG conversations, API keys, and platform usage in Raygust.",
+    type: "website",
+  },
 };
 
 export default async function DashboardLayout({

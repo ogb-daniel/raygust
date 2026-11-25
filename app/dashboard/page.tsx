@@ -1,5 +1,17 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { BarChart3, ChevronRight } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Overview",
+  description:
+    "Monitor total documents indexed, active conversations, multi-LLM requests, and recent workspace activity.",
+  openGraph: {
+    title: "Overview | Raygust Dashboard",
+    description:
+      "Monitor total documents indexed, active conversations, multi-LLM requests, and recent workspace activity.",
+  },
+};
 import StatsCardsSection, {
   StatsCardsSkeleton,
 } from "@/app/ui/dashboard/sections/stats-cards-section";
