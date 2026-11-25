@@ -1,0 +1,208 @@
+---
+title: API Reference
+description: Complete REST API reference for all Raygust endpoints, schemas, and error responses.
+---
+
+The Raygust REST API is organized around RESTful principles. All request bodies and responses are formatted as standard JSON (except for file uploads, which use `multipart/form-data`).
+
+---
+
+## Base URL & Authentication
+
+All API endpoints are hosted at:
+
+```http
+https://api.raygust.com/api/v1
+```
+
+Programmatic requests must include your secret API key in the `Authorization` header:
+
+```http
+Authorization: Bearer rg_live_your_api_key_here
+```
+
+---
+
+## Endpoints Index
+
+### Documents API
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `POST` | `/api/v1/documents/upload` | Upload and asynchronously vectorize a file (`.pdf`, `.txt`, `.md`). |
+| `GET` | `/api/v1/documents/` | List all indexed and queued documents in the workspace. |
+| `GET` | `/api/v1/documents/{document_id}` | Retrieve status, chunk count, and diagnostics for a document. |
+| `DELETE` | `/api/v1/documents/{document_id}` | Delete a document and purge all associated vector chunks from Qdrant. |
+
+#### Upload Document Request (`POST /api/v1/documents/upload`)
+
+- **Content-Type:** `multipart/form-data`
+- **Fields:**
+  - `file` (binary, required): The document file to upload (maximum 10 MB).
+
+```bash
+curl -X POST https://api.raygust.com/api/v1/documents/upload \
+  -H "Authorization: Bearer $RAYGUST_API_KEY" \
+  -F "file=@knowledge_base.pdf"
+```
+
+#### Upload Response (`200 OK`)
+
+```json
+{
+  "id": "e9b1f7c2-8412-4217-b089-18cb9ef02a11",
+  "filename": "knowledge_base.pdf",
+  "content_type": "application/pdf",
+  "status": "pending",
+  "chunk_count": 0,
+  "error_message": null,
+  "created_at": "2026-11-25T17:40:00Z"
+}
+```
+
+---
+
+### Chat & Completions API
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `POST` | `/api/v1/chat/` | Send a query to the multi-LLM router with hybrid RAG retrieval. |
+
+#### Chat Request (`POST /api/v1/chat/`)
+
+- **Content-Type:** `application/json`
+
+```json
+{
+  "query": "What are our health insurance options?",
+  "use_rag": true,
+  "conversation_id": "c7a8b234-9128-4e89-a1d2-039c9f1820b1"
+}
+```
+
+#### Chat Response (`200 OK`)
+
+```json
+{
+  "answer": "Our company provides two primary health insurance options: Standard PPO and High-Deductible Health Plan...",
+  "model_used": "gpt-4o",
+  "context_injected": true,
+  "conversation_id": "c7a8b234-9128-4e89-a1d2-039c9f1820b1"
+}
+```
+
+---
+
+### Conversations API
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/v1/conversations/` | List all conversation threads in the workspace. |
+| `GET` | `/api/v1/conversations/{conversation_id}` | Retrieve complete message history and metadata for a thread. |
+| `DELETE` | `/api/v1/conversations/{conversation_id}` | Permanently delete a conversation thread and its messages. |
+
+#### Get Conversation Response (`200 OK`)
+
+```json
+{
+  "id": "c7a8b234-9128-4e89-a1d2-039c9f1820b1",
+  "title": "Health insurance inquiry",
+  "created_at": "2026-11-25T17:41:00Z",
+  "updated_at": "2026-11-25T17:41:30Z",
+  "messages": [
+    {
+      "id": "m1",
+      "role": "user",
+      "content": "What are our health insurance options?",
+      "created_at": "2026-11-25T17:41:00Z"
+    },
+    {
+      "id": "m2",
+      "role": "assistant",
+      "content": "Our company provides two primary health insurance options...",
+      "model_used": "gpt-4o",
+      "context_injected": true,
+      "created_at": "2026-11-25T17:41:05Z"
+    }
+  ]
+}
+```
+
+---
+
+### API Keys Management
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/v1/api_keys/` | List all active and revoked API keys for the current workspace. |
+| `POST` | `/api/v1/api_keys/` | Generate a new secret API key (`rg_live_...`). |
+| `DELETE` | `/api/v1/api_keys/{key_id}` | Immediately revoke an API key. |
+
+#### Create API Key Request (`POST /api/v1/api_keys/`)
+
+```json
+{
+  "name": "Production Backend Worker"
+}
+```
+
+#### Create API Key Response (`201 Created`)
+
+```json
+{
+  "id": "k_8f92a10",
+  "name": "Production Backend Worker",
+  "key": "rg_live_9a7b8c1234567890abcdef",
+  "created_at": "2026-11-25T17:42:00Z"
+}
+```
+
+<Callout type="warn">
+  The `key` secret string is only returned once upon creation. Store it in a secure password manager or environment variable.
+</Callout>
+
+---
+
+### Metrics & Observability
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/v1/metrics/summary` | Query aggregated metrics (period: `24h`, `7d`, `30d`). |
+
+#### Metrics Response (`200 OK`)
+
+```json
+{
+  "period": "24h",
+  "total_requests": 1420,
+  "avg_latency_ms": 342,
+  "tokens": {
+    "prompt_tokens": 854000,
+    "completion_tokens": 126000,
+    "total_tokens": 980000
+  },
+  "cache_ratio": {
+    "hits": 1050,
+    "misses": 370,
+    "hit_percentage": 73.9
+  }
+}
+```
+
+---
+
+## HTTP Status Codes
+
+Raygust uses standard HTTP status codes to communicate request results:
+
+| Status Code | Description |
+| :--- | :--- |
+| `200 OK` | The request succeeded. |
+| `201 Created` | The resource (document, API key) was successfully created. |
+| `400 Bad Request` | Missing required parameters or malformed JSON payload. |
+| `401 Unauthorized` | Missing, invalid, or revoked `Bearer` API key. |
+| `403 Forbidden` | Access to the requested resource is denied. |
+| `404 Not Found` | The specified document, conversation, or key does not exist. |
+| `422 Unprocessable` | Semantic validation failed (e.g. empty prompt or invalid UUID format). |
+| `429 Too Many Requests` | Rate limit or monthly quota exceeded. Check `Retry-After` header. |
+| `500 Server Error` | An unexpected internal error occurred. |
