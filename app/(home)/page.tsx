@@ -171,6 +171,32 @@ export default function HomePage() {
               ease: "power2.out",
             },
           );
+
+          const featuresTl = gsap.timeline({ delay: 1.15 });
+          featuresTl
+            .fromTo(
+              ".feature-card",
+              { opacity: 0, y: 24 },
+              {
+                opacity: 1,
+                y: 0,
+                duration: 0.6,
+                stagger: 0.08,
+                ease: "power3.out",
+              },
+            )
+            .fromTo(
+              ".feature-showcase",
+              { opacity: 0, y: 56 },
+              {
+                opacity: 1,
+                y: 0,
+                duration: 0.7,
+                stagger: 0.09,
+                ease: "power3.out",
+              },
+              "+=0.1",
+            );
         }
 
         if (nextStep === 3) {

@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import clsx from "clsx";
 import styles from "./features.module.css";
 
 interface FeatureCardProps {
@@ -17,8 +18,12 @@ export default function FeatureCard({
   wide = false,
 }: FeatureCardProps) {
   return (
-    <div className={wide ? styles.cardWide : styles.card}>
-      <div className={styles.illustration}>{illustration}</div>
+    <div className={clsx(wide ? styles.cardWide : styles.card, "feature-card opacity-0")}>
+      <div className={styles.illustration}>
+        <div className="feature-showcase opacity-0 w-full h-full flex items-end justify-center pt-5 px-3">
+          {illustration}
+        </div>
+      </div>
       <div className={styles.body}>
         <div className={styles.icon}>{icon}</div>
         <h3 className={styles.title}>{title}</h3>
