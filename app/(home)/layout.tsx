@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { getTokenCookie } from "@/lib/auth/cookies";
 
 export const metadata: Metadata = {
-  title: "Raygust | Developer-First RAG & Document Intelligence",
+  title: "Raygust | Developer-First Document Intelligence",
   description:
     "Turn unstructured PDFs, markdown files, and text into intelligent, queryable RAG endpoints with hybrid vector retrieval and zero-downtime multi-LLM routing.",
   openGraph: {

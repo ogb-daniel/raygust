@@ -10,7 +10,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL("https://raygust.com"),
   title: {
-    default: "Raygust | Developer-First RAG & Document Intelligence",
+    default: "Raygust | Developer-First Document Intelligence",
     template: "%s | Raygust",
   },
   description:
@@ -34,14 +34,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "https://raygust.com",
-    title: "Raygust | Developer-First RAG & Document Intelligence",
+    title: "Raygust | Developer-First Document Intelligence",
     description:
       "Turn your unstructured documents into an intelligent RAG API in under 5 minutes.",
     siteName: "Raygust",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Raygust | Developer-First RAG & Document Intelligence",
+    title: "Raygust | Developer-First Document Intelligence",
     description:
       "Turn your unstructured documents into an intelligent RAG API in under 5 minutes.",
     creator: "@raygust",
