@@ -38,6 +38,10 @@ export default async function DashboardLayout({
     redirect("/api/auth/logout");
   }
 
+  if (!user.is_email_verified) {
+    redirect("/verify-email");
+  }
+
   return (
     <>
       <AuthHydrator user={user} />
