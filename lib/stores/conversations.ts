@@ -4,6 +4,7 @@ import {
   listConversationsAction,
   getConversationAction,
   deleteConversationAction,
+  renameConversationAction,
 } from "@/lib/chat/actions";
 
 export interface ChatMessage {
@@ -51,7 +52,7 @@ interface ConversationsState {
   fetchServerConversations: () => Promise<void>;
   loadConversationMessages: (conversationId: string) => Promise<void>;
   deleteConversation: (id: string) => Promise<void>;
-  renameConversation: (id: string, newTitle: string) => void;
+  renameConversation: (id: string, newTitle: string) => Promise<void>;
   clearAllConversations: () => void;
 }
 
@@ -254,12 +255,35 @@ export const useConversationsStore = create<ConversationsState>()(
         }
       },
 
-      renameConversation: (id, newTitle) => {
+      renameConversation: async (id, newTitle) => {
+        const trimmed = newTitle.trim();
+        if (!trimmed) return;
+
+        const prevTitle = get().conversations.find((c) => c.id === id)?.title;
+
         set((state) => ({
           conversations: state.conversations.map((c) =>
-            c.id === id ? { ...c, title: newTitle.trim() || c.title } : c,
+            c.id === id ? { ...c, title: trimmed } : c,
           ),
         }));
+
+        try {
+          const updated = await renameConversationAction(id, trimmed);
+          set((state) => ({
+            conversations: state.conversations.map((c) =>
+              c.id === id ? { ...c, title: updated.title } : c,
+            ),
+          }));
+        } catch (error) {
+          console.error("Error renaming conversation on server:", error);
+          if (prevTitle) {
+            set((state) => ({
+              conversations: state.conversations.map((c) =>
+                c.id === id ? { ...c, title: prevTitle } : c,
+              ),
+            }));
+          }
+        }
       },
 
       clearAllConversations: () => {
