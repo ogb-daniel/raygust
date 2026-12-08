@@ -6,6 +6,8 @@ import {
   type ChatEndpointResponse,
   type ConversationListResponse,
   type ConversationDetailResponse,
+  type ConversationRenameRequest,
+  type ConversationSummaryResponse,
 } from "@/lib/api/client";
 
 /**
@@ -65,4 +67,20 @@ export async function deleteConversationAction(
   await apiFetch<void>(`/api/v1/conversations/${conversationId}`, {
     method: "DELETE",
   });
+}
+
+/**
+ * Renames a conversation thread on the backend server.
+ */
+export async function renameConversationAction(
+  conversationId: string,
+  title: string,
+): Promise<ConversationSummaryResponse> {
+  return apiFetch<ConversationSummaryResponse>(
+    `/api/v1/conversations/${conversationId}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ title } satisfies ConversationRenameRequest),
+    },
+  );
 }
