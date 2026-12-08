@@ -28,25 +28,13 @@ interface MetricsPageProps {
 
 export default async function MetricsPage({ searchParams }: MetricsPageProps) {
   const params = await searchParams;
-  const period = (params?.period as MetricTimeRange) ?? "7d";
+  const rawPeriod = params?.period;
+  const period: MetricTimeRange =
+    rawPeriod === "24h" || rawPeriod === "7d" || rawPeriod === "30d"
+      ? rawPeriod
+      : "7d";
 
   const metricsData = await getMetricsSummaryAction(period);
-
-  const llmRequests =
-    (metricsData as Record<string, unknown>)?.llm_requests ??
-    (metricsData as Record<string, unknown>)?.llmRequests;
-
-  const tokenUsage =
-    (metricsData as Record<string, unknown>)?.token_usage ??
-    (metricsData as Record<string, unknown>)?.tokenUsage;
-
-  const latency =
-    (metricsData as Record<string, unknown>)?.latency ??
-    (metricsData as Record<string, unknown>)?.average_latency;
-
-  const cacheRatio =
-    (metricsData as Record<string, unknown>)?.cache_ratio ??
-    (metricsData as Record<string, unknown>)?.cacheRatio;
 
   return (
     <div className="space-y-6">
@@ -58,21 +46,11 @@ export default async function MetricsPage({ searchParams }: MetricsPageProps) {
 
       {/* 2x2 Charts Section */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <LLMRequestsChart
-          data={Array.isArray(llmRequests) ? llmRequests : undefined}
-        />
-        <TokenUsageChart
-          data={Array.isArray(tokenUsage) ? tokenUsage : undefined}
-        />
-        <LatencyChart
-          data={Array.isArray(latency) ? latency : undefined}
-        />
+        <LLMRequestsChart data={metricsData?.llm_requests} />
+        <TokenUsageChart data={metricsData?.token_usage} />
+        <LatencyChart data={metricsData?.latency} />
         <CacheRatioChart
-          data={
-            cacheRatio && typeof cacheRatio === "object"
-              ? (cacheRatio as CacheRatioData)
-              : undefined
-          }
+          data={metricsData?.cache_ratio as CacheRatioData | undefined}
         />
       </div>
     </div>
