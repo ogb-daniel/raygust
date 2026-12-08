@@ -3,6 +3,8 @@
 import { useState } from "react";
 import AuthInput from "./auth-input";
 import { Plus } from "lucide-react";
+import { toast } from "sonner";
+import { sendWorkspaceInvitesAction } from "@/lib/auth/actions";
 
 interface SignupStepInviteProps {
   onNext: () => void;
@@ -10,6 +12,7 @@ interface SignupStepInviteProps {
 
 export default function SignupStepInvite({ onNext }: SignupStepInviteProps) {
   const [emails, setEmails] = useState(["", "", ""]);
+  const [isSending, setIsSending] = useState(false);
 
   const addField = () => {
     setEmails((prev) => [...prev, ""]);
@@ -23,12 +26,24 @@ export default function SignupStepInvite({ onNext }: SignupStepInviteProps) {
     });
   };
 
-  const handleSubmit = () => {
-    const filled = emails.filter((e) => e.trim());
-    if (filled.length > 0) {
-      console.log("[Invite] Sending invites to:", filled);
+  const handleSubmit = async () => {
+    const filled = emails.map((e) => e.trim()).filter(Boolean);
+    if (filled.length === 0) {
+      onNext();
+      return;
     }
-    onNext();
+
+    setIsSending(true);
+    try {
+      await sendWorkspaceInvitesAction({ emails: filled });
+      onNext();
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error ? err.message : "Failed to send invitations.";
+      toast.error(msg);
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
@@ -57,8 +72,9 @@ export default function SignupStepInvite({ onNext }: SignupStepInviteProps) {
       <button
         type="button"
         onClick={addField}
+        disabled={isSending}
         className="flex items-center gap-1.5 text-sm font-medium text-accent
-          mb-6 cursor-pointer bg-transparent border-none hover:opacity-80 transition-opacity"
+          mb-6 cursor-pointer bg-transparent border-none hover:opacity-80 transition-opacity disabled:opacity-50"
       >
         <Plus size={16} />
         Add more
@@ -67,11 +83,12 @@ export default function SignupStepInvite({ onNext }: SignupStepInviteProps) {
       <button
         type="button"
         onClick={handleSubmit}
+        disabled={isSending}
         className="w-full py-2.5 px-4 rounded-(--radius-small)
           bg-accent text-accent-foreground font-medium text-sm
-          hover:opacity-90 transition-opacity cursor-pointer"
+          hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
       >
-        Continue
+        {isSending ? "Sending invites..." : "Continue"}
       </button>
     </div>
   );
