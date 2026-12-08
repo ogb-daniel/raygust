@@ -5,6 +5,15 @@ import {
   type UserCreate,
   type UserResponse,
   type TokenResponse,
+  type VerifyEmailRequest,
+  type VerifyEmailResponse,
+  type ResendVerificationRequest,
+  type ForgotPasswordRequest,
+  type ResetPasswordRequest,
+  type OAuthExchangeRequest,
+  type WorkspaceInviteRequest,
+  type WorkspaceInviteResponse,
+  type StatusMessageResponse,
 } from "@/lib/api/client";
 import { setTokenCookie, removeTokenCookie } from "@/lib/auth/cookies";
 import { redirect } from "next/navigation";
@@ -107,6 +116,72 @@ export async function loginAction(
 }
 
 export async function logoutAction(): Promise<void> {
+  try {
+    await apiFetch<StatusMessageResponse>("/api/v1/auth/logout", {
+      method: "POST",
+    });
+  } catch {
+    // Ignore errors when revoking expired/invalid tokens
+  }
   await removeTokenCookie();
   redirect("/login");
+}
+
+export async function verifyEmailAction(
+  payload: VerifyEmailRequest,
+): Promise<VerifyEmailResponse> {
+  return apiFetch<VerifyEmailResponse>("/api/v1/auth/verify-email", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function resendVerificationAction(
+  payload: ResendVerificationRequest,
+): Promise<StatusMessageResponse> {
+  return apiFetch<StatusMessageResponse>("/api/v1/auth/resend-verification", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function sendWorkspaceInvitesAction(
+  payload: WorkspaceInviteRequest,
+): Promise<WorkspaceInviteResponse> {
+  return apiFetch<WorkspaceInviteResponse>("/api/v1/workspaces/invites", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function forgotPasswordAction(
+  payload: ForgotPasswordRequest,
+): Promise<StatusMessageResponse> {
+  return apiFetch<StatusMessageResponse>("/api/v1/auth/forgot-password", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function resetPasswordAction(
+  payload: ResetPasswordRequest,
+): Promise<StatusMessageResponse> {
+  return apiFetch<StatusMessageResponse>("/api/v1/auth/reset-password", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function exchangeOAuthCodeAction(
+  payload: OAuthExchangeRequest,
+): Promise<{ user: UserResponse }> {
+  const tokenRes = await apiFetch<TokenResponse>("/api/v1/auth/oauth/exchange", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  await setTokenCookie(tokenRes.access_token);
+  const user = await apiFetch<UserResponse>("/api/v1/users/me", {
+    method: "GET",
+  });
+  return { user };
 }
