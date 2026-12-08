@@ -9,10 +9,15 @@ import {
 
 interface OtpInputProps {
   length?: number;
+  onChange?: (code: string) => void;
   onComplete?: (code: string) => void;
 }
 
-export default function OtpInput({ length = 4, onComplete }: OtpInputProps) {
+export default function OtpInput({
+  length = 6,
+  onChange,
+  onComplete,
+}: OtpInputProps) {
   const [values, setValues] = useState<string[]>(Array(length).fill(""));
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -32,6 +37,7 @@ export default function OtpInput({ length = 4, onComplete }: OtpInputProps) {
     }
 
     const code = newValues.join("");
+    onChange?.(code);
     if (code.length === length && !newValues.includes("")) {
       onComplete?.(code);
     }
@@ -43,6 +49,7 @@ export default function OtpInput({ length = 4, onComplete }: OtpInputProps) {
       const newValues = [...values];
       newValues[index - 1] = "";
       setValues(newValues);
+      onChange?.(newValues.join(""));
     }
   };
 
@@ -54,7 +61,7 @@ export default function OtpInput({ length = 4, onComplete }: OtpInputProps) {
       .slice(0, length);
 
     if (pasted) {
-      const newValues = [...values];
+      const newValues = Array(length).fill("");
       for (let i = 0; i < pasted.length; i++) {
         newValues[i] = pasted[i];
       }
@@ -63,6 +70,8 @@ export default function OtpInput({ length = 4, onComplete }: OtpInputProps) {
       const nextEmpty = newValues.findIndex((v) => !v);
       focusInput(nextEmpty === -1 ? length - 1 : nextEmpty);
 
+      const code = newValues.join("");
+      onChange?.(code);
       if (pasted.length === length) {
         onComplete?.(pasted);
       }
@@ -70,7 +79,7 @@ export default function OtpInput({ length = 4, onComplete }: OtpInputProps) {
   };
 
   return (
-    <div className="flex gap-3 justify-center">
+    <div className="flex gap-2 sm:gap-2.5 justify-center">
       {values.map((value, i) => (
         <input
           key={i}
@@ -83,8 +92,8 @@ export default function OtpInput({ length = 4, onComplete }: OtpInputProps) {
           value={value}
           onChange={(e) => handleChange(i, e.target.value)}
           onKeyDown={(e) => handleKeyDown(i, e)}
-          onPaste={i === 0 ? handlePaste : undefined}
-          className="w-14 h-16 text-center text-2xl font-semibold
+          onPaste={handlePaste}
+          className="w-11 h-14 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-semibold
             border-2 border-border rounded-(--radius-small)
             bg-(--field-background) text-foreground
             outline-none transition-all duration-150

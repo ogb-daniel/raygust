@@ -38,8 +38,8 @@ export default function SignupStepVerify({
   };
 
   const handleVerify = async () => {
-    if (!code || code.trim().length < 4) {
-      toast.error("Please enter the verification code sent to your email.");
+    if (!code || code.trim().length < 6) {
+      toast.error("Please enter the 6-digit verification code sent to your email.");
       return;
     }
     setIsVerifying(true);
@@ -73,7 +73,7 @@ export default function SignupStepVerify({
         </p>
       </div>
       <div className="mb-6">
-        <OtpInput onComplete={(c) => setCode(c)} />
+        <OtpInput length={6} onChange={setCode} onComplete={setCode} />
       </div>
       {resentMessage && (
         <p className="text-xs text-center text-emerald-600 mb-3">

@@ -5,6 +5,11 @@ const protectedRoutes = ["/dashboard"];
 const authRoutes = ["/login", "/signup"];
 
 export function proxy(request: NextRequest) {
+  // Never intercept Next.js Server Actions (POST requests with Next-Action header)
+  if (request.headers.has("next-action") || request.method !== "GET") {
+    return NextResponse.next();
+  }
+
   const token = request.cookies.get(TOKEN_KEY)?.value;
   const { pathname } = request.nextUrl;
   const isProtected = protectedRoutes.some((route) =>
