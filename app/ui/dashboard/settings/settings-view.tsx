@@ -7,12 +7,17 @@ import GeneralSettingsCard from "./general-settings-card";
 import AccountSettingsCard from "./account-settings-card";
 import SecuritySettingsCard from "./security-settings-card";
 import DangerZoneCard from "./danger-zone-card";
+import type { WorkspaceSettingsResponse } from "@/lib/api/client";
 
 interface SettingsViewProps {
   initialTab?: SettingsTab;
+  initialSettings?: WorkspaceSettingsResponse | null;
 }
 
-export default function SettingsView({ initialTab = "general" }: SettingsViewProps) {
+export default function SettingsView({
+  initialTab = "general",
+  initialSettings,
+}: SettingsViewProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -35,7 +40,14 @@ export default function SettingsView({ initialTab = "general" }: SettingsViewPro
       <SettingsHeader activeTab={activeTab} onTabChange={handleTabChange} />
 
       {/* Conditionally rendered active section */}
-      {activeTab === "general" && <GeneralSettingsCard />}
+      {activeTab === "general" && (
+        <GeneralSettingsCard
+          initialWorkspaceName={initialSettings?.workspace_name}
+          initialProvider={initialSettings?.primary_provider}
+          initialTemperature={initialSettings?.temperature}
+          initialTopK={initialSettings?.top_k}
+        />
+      )}
 
       {activeTab === "account" && <AccountSettingsCard />}
 
