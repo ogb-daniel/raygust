@@ -1,17 +1,13 @@
 "use server";
 
-import { apiFetch } from "@/lib/api/client";
-import type { operations } from "@/lib/api-types";
-
-export type MetricsSummaryResponse =
-  operations["get_metrics_summary_api_v1_metrics_summary_get"]["responses"][200]["content"]["application/json"];
+import { apiFetch, type MetricsSummaryResponse } from "@/lib/api/client";
 
 /**
  * Fetches platform usage and performance metrics summary for the selected period.
  */
 export async function getMetricsSummaryAction(
-  period: string = "7d",
-): Promise<MetricsSummaryResponse> {
+  period: "24h" | "7d" | "30d" = "7d",
+): Promise<MetricsSummaryResponse | null> {
   try {
     return await apiFetch<MetricsSummaryResponse>(
       `/api/v1/metrics/summary?period=${encodeURIComponent(period)}`,
@@ -21,6 +17,6 @@ export async function getMetricsSummaryAction(
     );
   } catch (error) {
     console.error("Failed to fetch metrics summary:", error);
-    return {};
+    return null;
   }
 }
