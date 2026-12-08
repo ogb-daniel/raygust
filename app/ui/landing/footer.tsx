@@ -1,8 +1,51 @@
+"use client";
+
+import { useState } from "react";
 import { Button } from "@heroui/react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { footerColumns, actionRoutes, Route } from "../../lib/routes";
+import { subscribeNewsletterAction } from "@/lib/newsletter/actions";
 
 export default function Footer() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [subscribedMessage, setSubscribedMessage] = useState<string | null>(
+    null,
+  );
+
+  const handleSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+
+    if (!trimmedName || !trimmedEmail) {
+      toast.error("Please enter both your name and email address.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setSubscribedMessage(null);
+    try {
+      const res = await subscribeNewsletterAction({
+        name: trimmedName,
+        email: trimmedEmail,
+      });
+      setSubscribedMessage(res.message || "You're subscribed!");
+      setName("");
+      setEmail("");
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Failed to subscribe to newsletter.";
+      toast.error(msg);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <footer className="pt-16 sm:pt-28 pb-8 bg-white px-6 md:px-12 lg:px-28 ">
       {/* Top section: Newsletter + Link Columns */}
@@ -17,21 +60,39 @@ export default function Footer() {
             business world.
           </p>
 
-          <div className="mt-auto flex flex-col gap-3 w-full max-w-[320px]">
+          <form
+            onSubmit={handleSubscribe}
+            className="mt-auto flex flex-col gap-3 w-full max-w-[320px]"
+          >
             <input
               type="text"
               placeholder="Your name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              disabled={isSubmitting}
               className="w-full px-4 py-3 text-sm bg-white border border-gray-200 rounded-xl outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/20 transition-all placeholder:text-gray-400"
             />
             <input
               type="email"
               placeholder="Your email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              disabled={isSubmitting}
               className="w-full px-4 py-3 text-sm bg-white border border-gray-200 rounded-xl outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/20 transition-all placeholder:text-gray-400"
             />
-            <Button className="w-full rounded-xl font-semibold py-5 shadow-[inset_0_2px_1px_rgba(255,255,255,0.4),inset_2px_0_1px_rgba(255,255,255,0.3),inset_-2px_0_1px_rgba(255,255,255,0.3)]">
-              Join newsletter
+            {subscribedMessage && (
+              <p className="text-xs text-emerald-600 font-medium">
+                {subscribedMessage}
+              </p>
+            )}
+            <Button
+              type="submit"
+              isDisabled={isSubmitting}
+              className="w-full rounded-xl font-semibold py-5 shadow-[inset_0_2px_1px_rgba(255,255,255,0.4),inset_2px_0_1px_rgba(255,255,255,0.3),inset_-2px_0_1px_rgba(255,255,255,0.3)] disabled:opacity-50"
+            >
+              {isSubmitting ? "Subscribing..." : "Join newsletter"}
             </Button>
-          </div>
+          </form>
         </div>
 
         {/* Right: Link Columns in bordered cards - gallery layout */}
