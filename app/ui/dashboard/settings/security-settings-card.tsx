@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@heroui/react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { changePasswordAction } from "@/lib/settings/actions";
 
 export default function SecuritySettingsCard() {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -29,7 +30,10 @@ export default function SecuritySettingsCard() {
 
     setIsUpdating(true);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 600));
+      await changePasswordAction({
+        current_password: currentPassword,
+        new_password: newPassword,
+      });
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
