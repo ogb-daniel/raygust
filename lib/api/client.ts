@@ -4,7 +4,34 @@ import { getTokenCookie } from "@/lib/auth/cookies";
 export type UserResponse = components["schemas"]["UserResponse"];
 export type UserCreate = components["schemas"]["UserCreate"];
 export type UserLogin = components["schemas"]["UserLogin"];
+export type UserProfileUpdate = components["schemas"]["UserProfileUpdate"];
 export type TokenResponse = components["schemas"]["TokenResponse"];
+export type StatusMessageResponse =
+  components["schemas"]["StatusMessageResponse"];
+export type ChangePasswordRequest =
+  components["schemas"]["ChangePasswordRequest"];
+export type ChangePasswordResponse =
+  components["schemas"]["ChangePasswordResponse"];
+export type VerifyEmailRequest = components["schemas"]["VerifyEmailRequest"];
+export type VerifyEmailResponse = components["schemas"]["VerifyEmailResponse"];
+export type ResendVerificationRequest =
+  components["schemas"]["ResendVerificationRequest"];
+export type ForgotPasswordRequest =
+  components["schemas"]["ForgotPasswordRequest"];
+export type ResetPasswordRequest =
+  components["schemas"]["ResetPasswordRequest"];
+export type OAuthExchangeRequest =
+  components["schemas"]["OAuthExchangeRequest"];
+export type WorkspaceSettingsResponse =
+  components["schemas"]["WorkspaceSettingsResponse"];
+export type WorkspaceSettingsUpdate =
+  components["schemas"]["WorkspaceSettingsUpdate"];
+export type WorkspaceInviteRequest =
+  components["schemas"]["WorkspaceInviteRequest"];
+export type WorkspaceInviteResponse =
+  components["schemas"]["WorkspaceInviteResponse"];
+export type PurgeVectorsResponse =
+  components["schemas"]["PurgeVectorsResponse"];
 export type DocumentResponse = components["schemas"]["DocumentResponse"];
 export type DocumentListResponse =
   components["schemas"]["DocumentListResponse"];
@@ -18,6 +45,18 @@ export type ConversationListResponse =
   operations["list_conversations_api_v1_conversations__get"]["responses"][200]["content"]["application/json"];
 export type ConversationDetailResponse =
   operations["get_conversation_api_v1_conversations__conversation_id__get"]["responses"][200]["content"]["application/json"];
+export type ConversationRenameRequest =
+  components["schemas"]["ConversationRenameRequest"];
+export type ConversationSummaryResponse =
+  components["schemas"]["ConversationSummaryResponse"];
+export type GlobalSearchResponse =
+  components["schemas"]["GlobalSearchResponse"];
+export type MetricsSummaryResponse =
+  components["schemas"]["MetricsSummaryResponse"];
+export type NewsletterSubscribeRequest =
+  components["schemas"]["NewsletterSubscribeRequest"];
+export type NewsletterSubscribeResponse =
+  components["schemas"]["NewsletterSubscribeResponse"];
 export type ValidationError = components["schemas"]["ValidationError"];
 export type HTTPValidationError = components["schemas"]["HTTPValidationError"];
 
