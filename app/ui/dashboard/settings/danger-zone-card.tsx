@@ -5,9 +5,15 @@ import { Button, Modal } from "@heroui/react";
 import { AlertTriangle, Trash2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import {
+  purgeVectorsAction,
+  deleteAccountAction,
+} from "@/lib/settings/actions";
+import { useAuthStore } from "@/lib/stores/auth";
 
 export default function DangerZoneCard() {
   const router = useRouter();
+  const logout = useAuthStore((s) => s.logout);
   const [isPurgeModalOpen, setIsPurgeModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isPurging, setIsPurging] = useState(false);
@@ -17,8 +23,7 @@ export default function DangerZoneCard() {
   const handlePurge = async () => {
     setIsPurging(true);
     try {
-      // Simulate purge action
-      await new Promise((resolve) => setTimeout(resolve, 800));
+      await purgeVectorsAction();
       setIsPurgeModalOpen(false);
       router.refresh();
     } catch (err: unknown) {
@@ -37,10 +42,10 @@ export default function DangerZoneCard() {
 
     setIsDeleting(true);
     try {
-      // Route to logout or account deletion handler
-      await new Promise((resolve) => setTimeout(resolve, 800));
+      await deleteAccountAction();
+      logout();
       setIsDeleteModalOpen(false);
-      router.push("/api/auth/logout");
+      router.replace("/login");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to delete account.";
       toast.error(msg);
