@@ -4,10 +4,11 @@ import { useState } from "react";
 import { Button } from "@heroui/react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { updateWorkspaceSettingsAction } from "@/lib/settings/actions";
 
 interface GeneralSettingsCardProps {
   initialWorkspaceName?: string;
-  initialProvider?: string;
+  initialProvider?: "openai" | "anthropic";
   initialTemperature?: number;
   initialTopK?: number;
 }
@@ -19,7 +20,7 @@ export default function GeneralSettingsCard({
   initialTopK = 5,
 }: GeneralSettingsCardProps) {
   const [workspaceName, setWorkspaceName] = useState(initialWorkspaceName);
-  const [provider, setProvider] = useState(initialProvider);
+  const [provider, setProvider] = useState<"openai" | "anthropic">(initialProvider);
   const [temperature, setTemperature] = useState(initialTemperature);
   const [topK, setTopK] = useState(initialTopK);
   const [isSaving, setIsSaving] = useState(false);
@@ -28,8 +29,16 @@ export default function GeneralSettingsCard({
     e.preventDefault();
     setIsSaving(true);
     try {
-      // Simulate/persist settings
-      await new Promise((resolve) => setTimeout(resolve, 600));
+      const updated = await updateWorkspaceSettingsAction({
+        workspace_name: workspaceName.trim() || "Raygust Workspace",
+        primary_provider: provider,
+        temperature,
+        top_k: topK,
+      });
+      setWorkspaceName(updated.workspace_name);
+      setProvider(updated.primary_provider);
+      setTemperature(updated.temperature);
+      setTopK(updated.top_k);
     } catch (err: unknown) {
       const msg =
         err instanceof Error ? err.message : "Failed to save settings.";
@@ -83,7 +92,9 @@ export default function GeneralSettingsCard({
           <select
             id="llm-provider"
             value={provider}
-            onChange={(e) => setProvider(e.target.value)}
+            onChange={(e) =>
+              setProvider(e.target.value as "openai" | "anthropic")
+            }
             className="w-full max-w-md rounded-xl border border-zinc-200 bg-zinc-50/50 px-3 py-2 text-xs text-zinc-900 focus:border-zinc-400 focus:bg-white focus:outline-hidden transition-all shadow-2xs"
           >
             <option value="openai">OpenAI (GPT-4o / GPT-4o-mini with Anthropic fallback)</option>
