@@ -1,29 +1,46 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@heroui/react";
 import { Loader2 } from "lucide-react";
 import { useAuthStore } from "@/lib/stores/auth";
 import { toast } from "sonner";
+import { updateUserProfileAction } from "@/lib/settings/actions";
 
 export default function AccountSettingsCard() {
   const user = useAuthStore((state) => state.user);
+  const setAuth = useAuthStore((state) => state.setAuth);
 
-  const initialName = user?.email
+  const fallbackName = user?.email
     ? user.email
         .split("@")[0]
         .replace(/[\._-]/g, " ")
         .replace(/\b\w/g, (c) => c.toUpperCase())
     : "";
 
-  const [displayName, setDisplayName] = useState(initialName);
+  const [displayName, setDisplayName] = useState(
+    user?.display_name ?? fallbackName,
+  );
   const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (user?.display_name) {
+      setDisplayName(user.display_name);
+    }
+  }, [user?.display_name]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmed = displayName.trim();
+    if (!trimmed) {
+      toast.error("Display name cannot be empty.");
+      return;
+    }
     setIsSaving(true);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      const updated = await updateUserProfileAction({ display_name: trimmed });
+      setAuth(updated);
+      setDisplayName(updated.display_name ?? trimmed);
     } catch (err: unknown) {
       const msg =
         err instanceof Error ? err.message : "Failed to update profile.";
@@ -94,7 +111,7 @@ export default function AccountSettingsCard() {
           </span>
           <div className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/70 bg-zinc-50 px-2.5 py-1 text-xs text-zinc-700 font-medium">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            <span>Workspace Owner</span>
+            <span>{user?.role ?? "Workspace Owner"}</span>
           </div>
         </div>
       </div>
